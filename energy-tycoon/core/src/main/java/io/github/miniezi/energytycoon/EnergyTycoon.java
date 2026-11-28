@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 @Mod("energy_tycoon")
 public final class EnergyTycoon {
-    public EnergyTycoon(net.neoforged.bus.api.IEventBus modBus) { MarketRegistry.register(modBus); NeoForge.EVENT_BUS.addListener(this::registerCommands); }
+    public EnergyTycoon(net.neoforged.bus.api.IEventBus modBus) { MarketRegistry.register(modBus); IndustryRegistry.register(modBus); NeoForge.EVENT_BUS.addListener(this::registerCommands); }
     private void registerCommands(RegisterCommandsEvent event) {
         var mode = Commands.literal("mode").requires(s -> s.hasPermission(2));
         for (var option : WorldEconomy.Mode.values()) {
@@ -25,6 +25,19 @@ public final class EnergyTycoon {
         }
         event.getDispatcher().register(Commands.literal("etcore")
             .then(mode)
+            .then(Commands.literal("grid_upgrade").executes(ctx -> {
+                var player=ctx.getSource().getPlayerOrException();
+                var d=WorldEconomy.get(ctx.getSource().getServer());
+                if(d.mode()==WorldEconomy.Mode.UNSET || !d.upgrade(player.getUUID())) return 0;
+                ctx.getSource().sendSuccess(()->Component.literal("Сеть: "+Economy.gridLimit(d.tier(player.getUUID()))+" FE/t"),false);return 1;
+            }))
+            .then(Commands.literal("transfer").then(Commands.argument("player",net.minecraft.commands.arguments.EntityArgument.player()).then(Commands.argument("amount",com.mojang.brigadier.arguments.LongArgumentType.longArg(1)).executes(ctx -> {
+                var p=ctx.getSource().getPlayerOrException();
+                var target=net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx,"player");
+                var d=WorldEconomy.get(ctx.getSource().getServer());
+                if(!d.transfer(p.getUUID(),target.getUUID(),com.mojang.brigadier.arguments.LongArgumentType.getLong(ctx,"amount")))return 0;
+                ctx.getSource().sendSuccess(()->Component.literal("Перевод выполнен."),false);return 1;
+            }))))
             .then(Commands.literal("balance").executes(ctx -> {
                 var data = WorldEconomy.get(ctx.getSource().getServer());
                 if (data.mode() == WorldEconomy.Mode.UNSET) {
