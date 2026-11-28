@@ -47,7 +47,7 @@ public final class IndustryEntity extends BlockEntity {
  };
  public final IItemHandler items=new IItemHandler(){
   public int getSlots(){return 1;}
-  public ItemStack getStackInSlot(int slot){check(slot);return ItemStack.EMPTY;}
+  public ItemStack getStackInSlot(int slot){check(slot);return extractItem(slot,64,true);}
   private void check(int slot){if(slot!=0)throw new IndexOutOfBoundsException();}
   public int getSlotLimit(int slot){check(slot);return 64;}
   public boolean isItemValid(int slot,ItemStack stack){check(slot);return getBlockState().is(IndustryRegistry.EXPORT.get())&&TradeRules.sell(id(stack))>0&&plain(stack);}
