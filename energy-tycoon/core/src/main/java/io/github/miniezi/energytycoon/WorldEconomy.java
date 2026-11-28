@@ -13,13 +13,48 @@ public final class WorldEconomy extends SavedData {
     private CompoundTag energy = new CompoundTag();
     private CompoundTag tiers = new CompoundTag();
     private CompoundTag statistics = new CompoundTag();
+    private CompoundTag licenses=new CompoundTag(), debts=new CompoundTag(), contracts=new CompoundTag(), starts=new CompoundTag();
+    private CompoundTag volume=new CompoundTag();
+    private long marketDay=-1;
+    public int license(UUID id){return Math.max(0,Math.min(Progression.count()-1,licenses.getInt(key(id))));}
+    public boolean unlock(UUID id){
+        int next=license(id)+1;
+        if(next>=Progression.count())return false;
+        var stage=Progression.stage(next);
+        if(totalEnergy(id)<stage.requiredFE()||!debit(id,stage.price()))return false;
+        licenses.putInt(key(id),next);setDirty();return true;
+    }
+    public long debt(UUID id){return debts.getLong(key(id));}
+    public boolean borrow(UUID id,long amount){
+        if(amount<=0||amount>Progression.loanLimit(license(id))||debt(id)!=0||balance(id)>Long.MAX_VALUE-amount)return false;
+        debts.putLong(key(id),Progression.repayment(amount));credit(id,amount);setDirty();return true;
+    }
+    public boolean repay(UUID id,long amount){
+        if(amount<=0||amount>debt(id)||!debit(id,amount))return false;
+        debts.putLong(key(id),debt(id)-amount);setDirty();return true;
+    }
+    public int contractIndex(UUID id){return contracts.getInt(key(id));}
+    public long contractProgress(UUID id){return Math.max(0,totalEnergy(id)-starts.getLong(key(id)));}
+    public boolean claimContract(UUID id){
+        int i=contractIndex(id);if(i>=5)return false;
+        var c=Progression.contract(i);
+        if(license(id)<c.requiredLevel()||contractProgress(id)<c.requiredFE()||balance(id)>Long.MAX_VALUE-c.bonus())return false;
+        credit(id,c.bonus());contracts.putInt(key(id),i+1);starts.putLong(key(id),totalEnergy(id));setDirty();return true;
+    }
+    public long quoteExport(String item,long base,long day){
+        return Progression.exportPrice(base,day==marketDay?volume.getLong(item):0);
+    }
+    public void recordExport(String item,int count,long day){
+        if(day!=marketDay){marketDay=day;volume=new CompoundTag();}
+        volume.putLong(item,Math.min(1000000,volume.getLong(item)+count));setDirty();
+    }
     private final java.util.Map<String,Long> used = new java.util.HashMap<>();
     private long tick = Long.MIN_VALUE;
     private static final long[] UPGRADE = {5000,50000,500000,5000000};
     public int tier(UUID player) { return Math.max(1,Math.min(5,tiers.getInt(key(player)))); }
     public boolean upgrade(UUID player) {
         int tier=tier(player);
-        if(tier>=5 || !debit(player,UPGRADE[tier-1])) return false;
+        if(tier>=5 || license(player)<tier || !debit(player,UPGRADE[tier-1])) return false;
         tiers.putInt(key(player),tier+1); setDirty(); return true;
     }
     public int receive(UUID owner,int request,long now,boolean simulate) {
@@ -56,12 +91,14 @@ public final class WorldEconomy extends SavedData {
         data.mode = Mode.valueOf(tag.getString("mode"));
         data.balances = tag.getCompound("balances").copy();
         data.energy=tag.getCompound("energy").copy(); data.tiers=tag.getCompound("tiers").copy(); data.statistics=tag.getCompound("statistics").copy();
+        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         tag.putString("mode", mode.name());
         tag.put("balances", balances.copy());
         tag.put("energy",energy.copy()); tag.put("tiers",tiers.copy()); tag.put("statistics",statistics.copy());
+        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);
         return tag;
     }
     public Mode mode() { return mode; }
