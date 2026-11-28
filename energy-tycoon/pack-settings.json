@@ -1,14 +1,12 @@
 {
   "name": "Energy Tycoon Atmosphere",
-  "version": "0.3.0",
+  "version": "0.4-alpha",
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "world": "skyblock",
   "difficulty": "hard",
   "multiplayer": true,
   "mods": [
-    "lightmans-currency",
-    "lc-tech",
     "mekanism",
     "mekanism-generators",
     "extreme-reactors",
@@ -45,6 +43,6 @@
   "market": {
     "energyFEPerCopper": 100000,
     "decor": "buy-only, registry-filtered",
-    "currency": "lightmanscurrency:coin_copper"
+    "currency": "energy_tycoon:internal_account"
   }
 }
