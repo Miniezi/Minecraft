@@ -38,7 +38,7 @@ public final class IndustryEntity extends BlockEntity {
   return Math.min(request,Math.max(0,16-moved));
  }
  public final IEnergyStorage power=new IEnergyStorage(){
-  public int receiveEnergy(int max,boolean simulate){var d=data();return d==null?0:d.receive(owner,max,level.getGameTime(),simulate);}
+  public int receiveEnergy(int max,boolean simulate){var d=data();return d==null?0:d.receive(owner,max,((ServerLevel)level).getServer().overworld().getGameTime(),simulate);}
   public int extractEnergy(int max,boolean simulate){return 0;}
   public int getEnergyStored(){return 0;}
   public int getMaxEnergyStored(){var d=data();return d==null?0:(int)Economy.gridLimit(d.tier(owner));}
@@ -55,9 +55,9 @@ public final class IndustryEntity extends BlockEntity {
   private boolean plain(ItemStack stack){return ItemStack.isSameItemSameComponents(stack,new ItemStack(stack.getItem()));}
   public ItemStack insertItem(int slot,ItemStack stack,boolean simulate){
    check(slot);var d=data();if(d==null||!isItemValid(slot,stack))return stack;
-   int n=limit(stack.getCount(),simulate);long price=TradeRules.sell(id(stack));
+   int n=limit(stack.getCount(),simulate);long day=((ServerLevel)level).getServer().overworld().getGameTime()/24000;long price=d.quoteExport(id(stack),TradeRules.sell(id(stack)),day);
    if(n==0||d.balance(owner)>Long.MAX_VALUE-price*n)return stack;
-   if(!simulate){d.credit(owner,price*n);moved+=n;}
+   if(!simulate){d.credit(owner,price*n);d.recordExport(id(stack),n,day);moved+=n;}
    return stack.copyWithCount(stack.getCount()-n);
   }
   public ItemStack extractItem(int slot,int amount,boolean simulate){
