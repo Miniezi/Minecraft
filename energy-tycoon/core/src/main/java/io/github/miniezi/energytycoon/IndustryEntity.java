@@ -1,0 +1,76 @@
+package io.github.miniezi.energytycoon;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.items.IItemHandler;
+public final class IndustryEntity extends BlockEntity {
+ private UUID owner;
+ private String selected="minecraft:raw_iron";
+ private long tick=Long.MIN_VALUE;
+ private int moved;
+ public IndustryEntity(BlockPos p,BlockState s){super(IndustryRegistry.ENTITY.get(),p,s);}
+ public void claim(UUID id){if(owner==null){owner=id;setChanged();}}
+ private WorldEconomy data(){
+  if(owner==null || isRemoved() || !(level instanceof ServerLevel sl)) return null;
+  var d=WorldEconomy.get(sl.getServer()); return d.mode()==WorldEconomy.Mode.UNSET?null:d;
+ }
+ private boolean permitted(UUID id){var d=data(); return d!=null&&(owner.equals(id)||d.mode()==WorldEconomy.Mode.COOPERATIVE);}
+ public String status(UUID id){
+  if(!permitted(id)) return "Терминал недоступен.";
+  var d=data();return "Баланс: "+d.balance(owner)+" | Сеть: "+Economy.gridLimit(d.tier(owner))+" FE/t | Всего FE: "+d.totalEnergy(owner)+" | Импорт: "+selected;
+ }
+ public String configure(UUID id,ItemStack stack){
+  if(!permitted(id))return "Нет доступа.";
+  String item=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+  if(TradeRules.buy(item)<=0)return "Этот товар нельзя импортировать.";
+  selected=item;setChanged();return "Импорт: "+selected;
+ }
+ private int limit(int request,boolean simulate){
+  if(level==null||request<=0)return 0;
+  long now=level.getGameTime();
+  if(now!=tick){tick=now;moved=0;}
+  return Math.min(request,Math.max(0,16-moved));
+ }
+ public final IEnergyStorage power=new IEnergyStorage(){
+  public int receiveEnergy(int max,boolean simulate){var d=data();return d==null?0:d.receive(owner,max,level.getGameTime(),simulate);}
+  public int extractEnergy(int max,boolean simulate){return 0;}
+  public int getEnergyStored(){return 0;}
+  public int getMaxEnergyStored(){var d=data();return d==null?0:(int)Economy.gridLimit(d.tier(owner));}
+  public boolean canExtract(){return false;}
+  public boolean canReceive(){return data()!=null;}
+ };
+ public final IItemHandler items=new IItemHandler(){
+  public int getSlots(){return 1;}
+  public ItemStack getStackInSlot(int slot){check(slot);return ItemStack.EMPTY;}
+  private void check(int slot){if(slot!=0)throw new IndexOutOfBoundsException();}
+  public int getSlotLimit(int slot){check(slot);return 64;}
+  public boolean isItemValid(int slot,ItemStack stack){check(slot);return getBlockState().is(IndustryRegistry.EXPORT.get())&&TradeRules.sell(id(stack))>0&&plain(stack);}
+  private String id(ItemStack stack){return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();}
+  private boolean plain(ItemStack stack){return ItemStack.isSameItemSameComponents(stack,new ItemStack(stack.getItem()));}
+  public ItemStack insertItem(int slot,ItemStack stack,boolean simulate){
+   check(slot);var d=data();if(d==null||!isItemValid(slot,stack))return stack;
+   int n=limit(stack.getCount(),simulate);long price=TradeRules.sell(id(stack));
+   if(n==0||d.balance(owner)>Long.MAX_VALUE-price*n)return stack;
+   if(!simulate){d.credit(owner,price*n);moved+=n;}
+   return stack.copyWithCount(stack.getCount()-n);
+  }
+  public ItemStack extractItem(int slot,int amount,boolean simulate){
+   check(slot);var d=data();if(d==null||!getBlockState().is(IndustryRegistry.IMPORT.get()))return ItemStack.EMPTY;
+   long price=TradeRules.buy(selected);if(price<=0)return ItemStack.EMPTY;
+   var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(selected));
+   if(item==net.minecraft.world.item.Items.AIR)return ItemStack.EMPTY;
+   int n=(int)Math.min(Math.min(limit(amount,simulate),new ItemStack(item).getMaxStackSize()),d.balance(owner)/price);
+   if(n<=0)return ItemStack.EMPTY;
+   if(!simulate){if(!d.debit(owner,price*n))return ItemStack.EMPTY;moved+=n;}
+   return new ItemStack(item,n);
+  }
+ };
+ @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider p){super.saveAdditional(t,p);if(owner!=null)t.putUUID("owner",owner);t.putString("selected",selected);}
+ @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider p){super.loadAdditional(t,p);owner=t.hasUUID("owner")?t.getUUID("owner"):null;if(t.contains("selected"))selected=t.getString("selected");}
+}
