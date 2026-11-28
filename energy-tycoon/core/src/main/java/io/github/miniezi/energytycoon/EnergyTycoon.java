@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 @Mod("energy_tycoon")
 public final class EnergyTycoon {
-    public EnergyTycoon() { NeoForge.EVENT_BUS.addListener(this::registerCommands); }
+    public EnergyTycoon(net.neoforged.bus.api.IEventBus modBus) { MarketRegistry.register(modBus); NeoForge.EVENT_BUS.addListener(this::registerCommands); }
     private void registerCommands(RegisterCommandsEvent event) {
         var mode = Commands.literal("mode").requires(s -> s.hasPermission(2));
         for (var option : WorldEconomy.Mode.values()) {
