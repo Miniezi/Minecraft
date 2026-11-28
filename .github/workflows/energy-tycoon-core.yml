@@ -3,7 +3,12 @@ on:
   push:
     branches: [energy-tycoon-core]
     paths:
-      - 'energy-tycoon/core/**'
+      - 'energy-tycoon/**'
+      - '.github/workflows/energy-tycoon-core.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'energy-tycoon/**'
       - '.github/workflows/energy-tycoon-core.yml'
   workflow_dispatch:
 permissions:
@@ -28,4 +33,12 @@ jobs:
         with:
           name: energy-tycoon-core
           path: energy-tycoon/core/build/libs/*.jar
+          if-no-files-found: error
+      - name: Resolve mods and package Prism instance
+        run: python3 energy-tycoon/build_mrpack.py
+        working-directory: .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: energy-tycoon-prism
+          path: energy-tycoon/dist/
           if-no-files-found: error
