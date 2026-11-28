@@ -1,0 +1,25 @@
+package io.github.miniezi.energytycoon;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.*;
+public final class IndustryRegistry {
+ private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks("energy_tycoon");
+ private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems("energy_tycoon");
+ private static final DeferredRegister<BlockEntityType<?>> ENTITIES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"energy_tycoon");
+ public static final DeferredBlock<IndustryBlock> GRID=BLOCKS.register("grid_terminal",()->new IndustryBlock(BlockBehaviour.Properties.of().strength(3)));
+ public static final DeferredBlock<IndustryBlock> EXPORT=BLOCKS.register("export_terminal",()->new IndustryBlock(BlockBehaviour.Properties.of().strength(3)));
+ public static final DeferredBlock<IndustryBlock> IMPORT=BLOCKS.register("import_terminal",()->new IndustryBlock(BlockBehaviour.Properties.of().strength(3)));
+ public static final DeferredItem<net.minecraft.world.item.BlockItem> GRID_ITEM=ITEMS.registerSimpleBlockItem("grid_terminal",GRID);
+ public static final DeferredItem<net.minecraft.world.item.BlockItem> EXPORT_ITEM=ITEMS.registerSimpleBlockItem("export_terminal",EXPORT);
+ public static final DeferredItem<net.minecraft.world.item.BlockItem> IMPORT_ITEM=ITEMS.registerSimpleBlockItem("import_terminal",IMPORT);
+ public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<IndustryEntity>> ENTITY=ENTITIES.register("industry",()->BlockEntityType.Builder.of(IndustryEntity::new,GRID.get(),EXPORT.get(),IMPORT.get()).build(null));
+ public static void register(IEventBus bus) { BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); bus.addListener(IndustryRegistry::capabilities); }
+ private static void capabilities(RegisterCapabilitiesEvent event) {
+  event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,ENTITY.get(),(be,side)->be.getBlockState().is(GRID.get())?be.power:null);
+  event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,ENTITY.get(),(be,side)->be.getBlockState().is(GRID.get())?null:be.items);
+ }
+}
