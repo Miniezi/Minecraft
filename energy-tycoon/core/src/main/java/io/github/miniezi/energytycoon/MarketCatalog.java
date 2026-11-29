@@ -18,8 +18,8 @@ public final class MarketCatalog {
         for(var e:Equipment.CATALOG)add(result,e.id(),e.price());
         for (var id : BuiltInRegistries.BLOCK.keySet()) {
             String path = id.getPath();
-            boolean vanilla = id.getNamespace().equals("minecraft") && (VANILLA.contains(path) || path.endsWith("_concrete") || path.endsWith("_terracotta") || path.endsWith("_stained_glass"));
-            boolean decor = DECOR.contains(id.getNamespace()) && !path.contains("creative") && !path.contains("debug");
+            boolean vanilla = id.getNamespace().equals("minecraft") && (VANILLA.contains(path) || path.endsWith("_concrete") || path.endsWith("_terracotta") || path.endsWith("_stained_glass") || path.endsWith("_planks") || path.endsWith("_stairs") || path.endsWith("_slab") || path.endsWith("_wall") || path.endsWith("_fence") || path.endsWith("_carpet") || path.endsWith("_wool"));
+            boolean decor = DECOR.contains(id.getNamespace()) && !path.contains("creative") && !path.contains("debug") && !path.contains("creative") && !path.contains("infinite") && !path.contains("command") && !path.contains("spawner");
             if (vanilla || decor) add(result,id.toString(),vanilla?4:8);
         }
         var unique=new TreeMap<String,Offer>();
