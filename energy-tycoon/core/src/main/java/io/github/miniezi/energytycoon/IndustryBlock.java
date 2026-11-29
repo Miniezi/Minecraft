@@ -23,7 +23,10 @@ public final class IndustryBlock extends BaseEntityBlock {
   if(!l.isClientSide && placer instanceof Player player && l.getBlockEntity(p) instanceof IndustryEntity be) be.claim(player.getUUID());
  }
  @Override protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos p,Player player,BlockHitResult hit){
-  if(!l.isClientSide && l.getBlockEntity(p) instanceof IndustryEntity be) player.sendSystemMessage(Component.literal(be.status(player.getUUID())));
+  if(!l.isClientSide && l.getBlockEntity(p) instanceof IndustryEntity be){
+   if(be.permitted(player.getUUID()))player.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,user)->new IndustryMenu(id,inv,p,be),s.getBlock().getName()));
+   else player.sendSystemMessage(Component.literal("Терминал недоступен."));
+  }
   return InteractionResult.sidedSuccess(l.isClientSide);
  }
  @Override protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level l,BlockPos p,Player player,net.minecraft.world.InteractionHand hand,BlockHitResult hit){
