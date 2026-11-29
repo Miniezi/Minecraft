@@ -16,6 +16,7 @@ public final class MarketCatalog {
         var result = new ArrayList<Offer>();
         for(var e:RAW.entrySet())add(result,e.getKey(),e.getValue());
         for(var e:Equipment.CATALOG)add(result,e.id(),e.price());
+        for(var e:TradeRules.IMPORTS)add(result,e.id(),e.price());
         for (var id : BuiltInRegistries.BLOCK.keySet()) {
             String path = id.getPath();
             boolean vanilla = id.getNamespace().equals("minecraft") && (VANILLA.contains(path) || path.endsWith("_concrete") || path.endsWith("_terracotta") || path.endsWith("_stained_glass") || path.endsWith("_planks") || path.endsWith("_stairs") || path.endsWith("_slab") || path.endsWith("_wall") || path.endsWith("_fence") || path.endsWith("_carpet") || path.endsWith("_wool"));
