@@ -17,7 +17,14 @@ public final class IslandProtection {
   if(e.getPlayer() instanceof ServerPlayer p&&!allowed(p,e.getPos()))e.setCanceled(true);
  }
  public static void onPlace(BlockEvent.EntityPlaceEvent e){
-  if(e.getEntity() instanceof ServerPlayer p&&!allowed(p,e.getPos()))e.setCanceled(true);
+  if(e.getEntity() instanceof ServerPlayer p){
+   if(!allowed(p,e.getPos())){e.setCanceled(true);return;}
+   var d=WorldEconomy.get(p.server);
+   if(d.skyblockEnabled()&&d.mode()!=WorldEconomy.Mode.UNSET&&!p.isCreative()){
+    String id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getPlacedBlock().getBlock()).toString();
+    if(Equipment.required(id)>d.license(p.getUUID())){e.setCanceled(true);p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Недостаточная промышленная лицензия."));}
+   }
+  }
  }
  public static void onUse(PlayerInteractEvent.RightClickBlock e){
   if(e.getEntity() instanceof ServerPlayer p&&(!allowed(p,e.getPos())||(e.getFace()!=null&&!allowed(p,e.getPos().relative(e.getFace())) )))e.setCanceled(true);
