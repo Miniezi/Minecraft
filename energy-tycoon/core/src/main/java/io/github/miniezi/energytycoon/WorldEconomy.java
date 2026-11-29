@@ -16,6 +16,30 @@ public final class WorldEconomy extends SavedData {
     private CompoundTag licenses=new CompoundTag(), debts=new CompoundTag(), contracts=new CompoundTag(), starts=new CompoundTag();
     private CompoundTag volume=new CompoundTag();
     private long marketDay=-1;
+    private CompoundTag history=new CompoundTag(), access=new CompoundTag(), orders=new CompoundTag();
+    private long currentDay=0;
+    public long day(){return currentDay;}
+    public long daily(UUID id,int ago,boolean incoming){return ago<0||ago>=DailyLedger.DAYS?0:DailyLedger.read(history,key(id),currentDay-ago,incoming);}
+    public boolean grant(UUID owner,UUID guest,boolean allow){
+        if(!allied(owner,guest)||island(owner)<0)return false;
+        String k=inviteKey(owner,guest);if(allow)access.putBoolean(k,true);else access.remove(k);setDirty();return true;
+    }
+    public boolean mayVisit(UUID owner,UUID guest){return allied(owner,guest)&&access.getBoolean(inviteKey(owner,guest));}
+    public boolean offerPayment(UUID payer,UUID recipient,long amount,long now){
+        if(!allied(payer,recipient)||amount<=0||amount>1000000000L)return false;
+        var order=new CompoundTag();order.putLong("amount",amount);order.putLong("expires",now+12000);
+        orders.put(inviteKey(payer,recipient),order);setDirty();return true;
+    }
+    public boolean acceptPayment(UUID payer,UUID recipient,long now){
+        String k=inviteKey(payer,recipient);var order=orders.getCompound(k);
+        if(!allied(payer,recipient)||!orders.contains(k)||order.getLong("expires")<now)return false;
+        if(!transfer(payer,recipient,order.getLong("amount")))return false;
+        orders.remove(k);setDirty();return true;
+    }
+    public boolean cancelPayment(UUID payer,UUID recipient){
+        String k=inviteKey(payer,recipient);if(!orders.contains(k))return false;
+        orders.remove(k);setDirty();return true;
+    }
     private CompoundTag income=new CompoundTag(), expenses=new CompoundTag(), names=new CompoundTag(), partners=new CompoundTag(), invitations=new CompoundTag();
     public long income(UUID id){return income.getLong(key(id));}
     public long expenses(UUID id){return expenses.getLong(key(id));}
@@ -42,7 +66,7 @@ public final class WorldEconomy extends SavedData {
     }
     public boolean revoke(UUID a,UUID b){
         if(!allied(a,b))return false;
-        partners.remove(pair(a,b));invitations.remove(inviteKey(a,b));invitations.remove(inviteKey(b,a));setDirty();return true;
+        partners.remove(pair(a,b));access.remove(inviteKey(a,b));access.remove(inviteKey(b,a));orders.remove(inviteKey(a,b));orders.remove(inviteKey(b,a));invitations.remove(inviteKey(a,b));invitations.remove(inviteKey(b,a));setDirty();return true;
     }
     public record Ranking(String name,long balance,long energy){}
     public java.util.List<Ranking> ranking(){
@@ -153,22 +177,23 @@ public final class WorldEconomy extends SavedData {
         credit(to,amount); return true;
     }
     public static WorldEconomy get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(
+        var data=server.overworld().getDataStorage().computeIfAbsent(
             new SavedData.Factory<>(WorldEconomy::new, WorldEconomy::load), "energy_tycoon_economy");
+        data.currentDay=server.overworld().getGameTime()/24000;return data;
     }
     public static WorldEconomy load(CompoundTag tag, HolderLookup.Provider provider) {
         WorldEconomy data = new WorldEconomy();
         data.mode = Mode.valueOf(tag.getString("mode"));
         data.balances = tag.getCompound("balances").copy();
         data.energy=tag.getCompound("energy").copy(); data.tiers=tag.getCompound("tiers").copy(); data.statistics=tag.getCompound("statistics").copy();
-        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.income=tag.getCompound("income").copy();data.expenses=tag.getCompound("expenses").copy();data.names=tag.getCompound("names").copy();data.partners=tag.getCompound("partners").copy();data.invitations=tag.getCompound("invitations").copy();data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
+        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.history=tag.getCompound("history").copy();data.access=tag.getCompound("access").copy();data.orders=tag.getCompound("orders").copy();data.income=tag.getCompound("income").copy();data.expenses=tag.getCompound("expenses").copy();data.names=tag.getCompound("names").copy();data.partners=tag.getCompound("partners").copy();data.invitations=tag.getCompound("invitations").copy();data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         tag.putString("mode", mode.name());
         tag.put("balances", balances.copy());
         tag.put("energy",energy.copy()); tag.put("tiers",tiers.copy()); tag.put("statistics",statistics.copy());
-        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("income",income.copy());tag.put("expenses",expenses.copy());tag.put("names",names.copy());tag.put("partners",partners.copy());tag.put("invitations",invitations.copy());tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
+        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("history",history.copy());tag.put("access",access.copy());tag.put("orders",orders.copy());tag.put("income",income.copy());tag.put("expenses",expenses.copy());tag.put("names",names.copy());tag.put("partners",partners.copy());tag.put("invitations",invitations.copy());tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
         return tag;
     }
     public Mode mode() { return mode; }
@@ -189,10 +214,10 @@ public final class WorldEconomy extends SavedData {
         if (amount <= 0) throw new IllegalArgumentException("amount");
         long balance = balance(player);
         if (balance < amount) return false;
-        balances.putLong(key(player), balance - amount); expenses.putLong(key(player),FinanceMath.add(expenses(player),amount)); setDirty(); return true;
+        balances.putLong(key(player), balance - amount); expenses.putLong(key(player),FinanceMath.add(expenses(player),amount));DailyLedger.record(history,key(player),currentDay,amount,false); setDirty(); return true;
     }
     public void credit(UUID player, long amount) {
         if (amount <= 0) throw new IllegalArgumentException("amount");
-        balances.putLong(key(player), Math.addExact(balance(player), amount)); income.putLong(key(player),FinanceMath.add(income(player),amount)); setDirty();
+        balances.putLong(key(player), Math.addExact(balance(player), amount)); income.putLong(key(player),FinanceMath.add(income(player),amount));DailyLedger.record(history,key(player),currentDay,amount,true); setDirty();
     }
 }
