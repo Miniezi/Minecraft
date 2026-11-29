@@ -2,5 +2,6 @@
   "block.energy_tycoon.market_terminal": "Торговый терминал",
   "block.energy_tycoon.grid_terminal": "Энергетическая подстанция",
   "block.energy_tycoon.export_terminal": "Экспортный терминал",
-  "block.energy_tycoon.import_terminal": "Импортный терминал"
+  "block.energy_tycoon.import_terminal": "Импортный терминал",
+  "block.energy_tycoon.company_computer": "Компьютер компании"
 }
