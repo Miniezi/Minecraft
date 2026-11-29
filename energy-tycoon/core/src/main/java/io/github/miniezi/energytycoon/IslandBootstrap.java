@@ -23,7 +23,7 @@ public final class IslandBootstrap {
   level.setBlockAndUpdate(new BlockPos(c.x(),IslandLayout.Y+1,c.z()-3),MarketRegistry.COMPUTER.get().defaultBlockState());
   level.setBlockAndUpdate(new BlockPos(c.x(),IslandLayout.Y+1,c.z()+3),Blocks.CRAFTING_TABLE.defaultBlockState());
   p.teleportTo(level,c.x()+0.5,IslandLayout.Y+1,c.z()+0.5,p.getYRot(),p.getXRot());
-  d.balance(p.getUUID());
+  d.balance(p.getUUID());StarterKit.give(p);
   return true;
  }
  public static void login(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e){
