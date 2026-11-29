@@ -5,6 +5,12 @@ public final class Equipment {
  private Equipment(){}
  public record Entry(String id,long price,int license){}
  public static final List<Entry> CATALOG=List.of(
+  new Entry("minecraft:gold_ingot",32,0),new Entry("minecraft:glass_bottle",4,0),
+  new Entry("minecraft:lava_bucket",60,0),new Entry("minecraft:obsidian",15,1),
+  new Entry("minecraft:slime_ball",12,0),new Entry("minecraft:string",3,0),
+  new Entry("minecraft:flint",2,0),new Entry("minecraft:bone_meal",3,0),
+  new Entry("minecraft:wheat_seeds",3,0),new Entry("minecraft:potato",5,0),
+  new Entry("minecraft:oak_sapling",5,0),new Entry("minecraft:sugar_cane",5,0),
   new Entry("minecraft:book",8,0),new Entry("minecraft:paper",2,0),new Entry("minecraft:leather",5,0),
   new Entry("minecraft:clay_ball",3,0),new Entry("minecraft:quartz",8,1),
   new Entry("minecraft:lapis_lazuli",5,0),new Entry("minecraft:diamond",100,1),
@@ -33,6 +39,13 @@ public final class Equipment {
   new Entry("mekanismgenerators:saturating_condenser",800,3),
   new Entry("mekanismgenerators:turbine_vent",750,3),
   new Entry("mekanismgenerators:turbine_valve",1000,3),
+  new Entry("mekanism:electrolytic_separator",450,2),new Entry("mekanism:rotary_condensentrator",450,2),
+  new Entry("mekanism:pressurized_reaction_chamber",700,2),new Entry("mekanism:thermal_evaporation_block",120,2),
+  new Entry("mekanism:thermal_evaporation_controller",700,2),new Entry("mekanism:thermal_evaporation_valve",300,2),
+  new Entry("mekanism:basic_pressurized_tube",10,1),new Entry("mekanism:ultimate_universal_cable",200,4),
+  new Entry("mekanismgenerators:safety_valve",2500,4),new Entry("mekanismgenerators:control_rod_assembly",3500,4),
+  new Entry("mekanismgenerators:reactor_glass",1400,4),new Entry("mekanismgenerators:laser_focus_matrix",30000,5),
+  new Entry("mekanism:laser",8000,5),new Entry("mekanism:laser_amplifier",16000,5),
   new Entry("mekanismgenerators:fission_reactor_casing",1200,4),
   new Entry("mekanismgenerators:fission_fuel_assembly",3500,4),new Entry("mekanismgenerators:fission_reactor_port",2500,4),
   new Entry("mekanismgenerators:fusion_reactor_frame",10000,5),new Entry("mekanismgenerators:fusion_reactor_controller",50000,5),
