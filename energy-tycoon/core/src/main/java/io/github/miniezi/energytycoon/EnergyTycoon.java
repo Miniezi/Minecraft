@@ -25,6 +25,16 @@ public final class EnergyTycoon {
         }
         event.getDispatcher().register(Commands.literal("etcore")
             .then(mode)
+            .then(Commands.literal("setup").requires(s->s.hasPermission(2)).executes(c->{
+                var sp=c.getSource().getPlayerOrException();
+                if(WorldEconomy.get(sp.server).mode()!=WorldEconomy.Mode.UNSET)return 0;
+                sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,p)->new SetupMenu(id,inv),Component.literal("ENERGY TYCOON")));return 1;
+            }))
+            .then(Commands.literal("company").executes(c->{
+                var sp=c.getSource().getPlayerOrException();
+                if(WorldEconomy.get(sp.server).mode()==WorldEconomy.Mode.UNSET)return 0;
+                sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,p)->new CompanyMenu(id,inv),Component.literal("Управление компанией")));return 1;
+            }))
             .then(BusinessCommands.tree())
             .then(IslandCommands.tree())
             .then(Commands.literal("grid_upgrade").executes(ctx -> {
