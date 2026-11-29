@@ -26,6 +26,7 @@ public final class EnergyTycoon {
         event.getDispatcher().register(Commands.literal("etcore")
             .then(mode)
             .then(BusinessCommands.tree())
+            .then(IslandCommands.tree())
             .then(Commands.literal("grid_upgrade").executes(ctx -> {
                 var player=ctx.getSource().getPlayerOrException();
                 var d=WorldEconomy.get(ctx.getSource().getServer());
