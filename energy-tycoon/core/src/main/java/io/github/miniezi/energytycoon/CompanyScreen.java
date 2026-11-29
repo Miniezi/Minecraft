@@ -5,14 +5,33 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
+ private boolean history;
+ private final java.util.List<Button> actions=new java.util.ArrayList<>();
  public CompanyScreen(CompanyMenu m,Inventory i,Component t){super(m,i,t);imageWidth=300;imageHeight=286;}
  @Override protected void init(){
-  super.init();String[] labels={"Следующая лицензия","Улучшить сеть","Получить награду","Взять максимальный кредит","Погасить доступную сумму","Получить награду за квест"};
-  for(int i=0;i<labels.length;i++){final int a=i;addRenderableWidget(Button.builder(Component.literal(labels[i]),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,a);}).bounds(leftPos+12,topPos+134+i*23,276,20).build());}
+  super.init();actions.clear();
+  addRenderableWidget(Button.builder(Component.literal("История / Главная"),b->{history=!history;for(var a:actions)a.visible=!history;}).bounds(leftPos+164,topPos+4,124,18).build());
+  String[] labels={"Следующая лицензия","Улучшить сеть","Получить награду","Взять максимальный кредит","Погасить доступную сумму","Получить награду за квест"};
+  for(int i=0;i<labels.length;i++){final int a=i;actions.add(addRenderableWidget(Button.builder(Component.literal(labels[i]),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,a);}).bounds(leftPos+12,topPos+134+i*23,276,20).build()));actions.get(i).visible=!history;}
  }
  @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff20252b);}
  @Override protected void renderLabels(GuiGraphics g,int x,int y){
   g.drawString(font,title,12,8,0xffffff);
+  if(history){
+   g.drawString(font,"Движение денег — 14 суток",12,29,0xffffff);
+   long max=1;for(int n=11;n<39;n++)max=Math.max(max,menu.value(n));
+   for(int i=0;i<14;i++){
+    int ago=13-i;int x=14+i*19;
+    int a=(int)(140.0*menu.value(11+ago*2)/max),b=(int)(140.0*menu.value(12+ago*2)/max);
+    g.fill(x,190-a,x+7,190,0xff75b68b);g.fill(x+8,190-b,x+15,190,0xffc97e78);
+    g.drawString(font,Integer.toString(ago),x,195,0xffcccccc);
+   }
+   g.drawString(font,"Максимум: "+max,12,44,0xffcccccc);
+   g.drawString(font,"Зелёный: поступления",12,215,0xff75b68b);
+   g.drawString(font,"Красный: списания",12,228,0xffc97e78);
+   g.drawString(font,"Сегодня: +"+menu.value(11)+" / -"+menu.value(12),12,246,0xffffff);
+   return;
+  }
   String[] rows={"Баланс: "+menu.value(0),"Долг: "+menu.value(1),"Продано FE: "+menu.value(2),"Лицензия: "+menu.value(3),"Сеть: уровень "+menu.value(4),"Контракт FE: "+menu.value(5),"Квесты: "+menu.value(6)+" / "+Milestones.QUESTS.size(),"Поступления: "+menu.value(8),"Списания: "+menu.value(9)};
   for(int i=0;i<rows.length;i++)g.drawString(font,rows[i],12,22+12*i,0xffe6be75);
  }
