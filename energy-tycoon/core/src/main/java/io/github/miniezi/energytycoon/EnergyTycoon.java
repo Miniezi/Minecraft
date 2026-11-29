@@ -43,6 +43,7 @@ public final class EnergyTycoon {
                 sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,p)->new CompanyMenu(id,inv),Component.literal("Управление компанией")));return 1;
             }))
             .then(BusinessCommands.tree())
+            .then(CompanyCommands.tree())
             .then(IslandCommands.tree())
             .then(Commands.literal("grid_upgrade").executes(ctx -> {
                 var player=ctx.getSource().getPlayerOrException();
