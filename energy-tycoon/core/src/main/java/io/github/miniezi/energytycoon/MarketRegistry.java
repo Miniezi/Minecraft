@@ -16,5 +16,7 @@ public final class MarketRegistry {
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>,MenuType<MarketMenu>> MENU=MENUS.register("market",()->new MenuType<>(MarketMenu::new,FeatureFlags.DEFAULT_FLAGS));
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>,MenuType<SetupMenu>> SETUP=MENUS.register("setup",()->new MenuType<>(SetupMenu::new,FeatureFlags.DEFAULT_FLAGS));
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>,MenuType<CompanyMenu>> COMPANY=MENUS.register("company",()->new MenuType<>(CompanyMenu::new,FeatureFlags.DEFAULT_FLAGS));
+    public static final net.neoforged.neoforge.registries.DeferredBlock<CompanyBlock> COMPUTER=BLOCKS.register("company_computer",()->new CompanyBlock(BlockBehaviour.Properties.of().strength(3)));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> COMPUTER_ITEM=ITEMS.registerSimpleBlockItem("company_computer",COMPUTER);
     public static void register(IEventBus bus) { BLOCKS.register(bus); ITEMS.register(bus); MENUS.register(bus); }
 }
