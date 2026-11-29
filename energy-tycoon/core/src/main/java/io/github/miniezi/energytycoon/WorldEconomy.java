@@ -20,6 +20,14 @@ public final class WorldEconomy extends SavedData {
     private int nextIsland=0;
     public int island(UUID id){String k=key(id);return islands.contains(k)?islands.getInt(k):-1;}
     public int nextIslandIndex(){return nextIsland;}
+    public boolean canInteract(UUID player,int x,int z){
+        if(mode==Mode.UNSET)return true;
+        int col=Math.floorDiv(x+IslandLayout.SPACING/2,IslandLayout.SPACING);
+        int row=Math.floorDiv(z+IslandLayout.SPACING/2,IslandLayout.SPACING);
+        if(col<0||col>=100||row<0||row>=100)return true;
+        int index=row*100+col;
+        return index>=nextIsland||!IslandLayout.contains(index,x,z)||island(player)==index;
+    }
     public int reserveIsland(UUID id){
         int old=island(id);if(old>=0)return old;
         if(nextIsland>=10000)throw new IllegalStateException("Island limit");
