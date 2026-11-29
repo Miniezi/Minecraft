@@ -16,6 +16,44 @@ public final class WorldEconomy extends SavedData {
     private CompoundTag licenses=new CompoundTag(), debts=new CompoundTag(), contracts=new CompoundTag(), starts=new CompoundTag();
     private CompoundTag volume=new CompoundTag();
     private long marketDay=-1;
+    private CompoundTag income=new CompoundTag(), expenses=new CompoundTag(), names=new CompoundTag(), partners=new CompoundTag(), invitations=new CompoundTag();
+    public long income(UUID id){return income.getLong(key(id));}
+    public long expenses(UUID id){return expenses.getLong(key(id));}
+    public long net(UUID id){return FinanceMath.net(income(id),expenses(id));}
+    public String companyName(UUID id){
+        String n=names.getString(key(id));return n.isBlank()?"Company "+key(id).substring(0,Math.min(8,key(id).length())):n;
+    }
+    public boolean rename(UUID id,String name){
+        if(mode==Mode.UNSET||name==null||name.isBlank()||name.length()>32||name.codePoints().anyMatch(Character::isISOControl))return false;
+        names.putString(key(id),name.strip());setDirty();return true;
+    }
+    private String pair(UUID a,UUID b){return a.compareTo(b)<0?a+":"+b:b+":"+a;}
+    private String inviteKey(UUID a,UUID b){return a+":"+b;}
+    public boolean allied(UUID a,UUID b){return mode==Mode.FREE_MARKET&&!a.equals(b)&&partners.getBoolean(pair(a,b));}
+    public boolean invite(UUID from,UUID to,long now){
+        if(mode!=Mode.FREE_MARKET||from.equals(to)||allied(from,to))return false;
+        invitations.putLong(inviteKey(from,to),now+12000);setDirty();return true;
+    }
+    public boolean accept(UUID from,UUID to,long now){
+        if(mode!=Mode.FREE_MARKET||from.equals(to))return false;
+        String k=inviteKey(from,to);
+        if(!invitations.contains(k)||invitations.getLong(k)<now)return false;
+        invitations.remove(k);invitations.remove(inviteKey(to,from));partners.putBoolean(pair(from,to),true);setDirty();return true;
+    }
+    public boolean revoke(UUID a,UUID b){
+        if(!allied(a,b))return false;
+        partners.remove(pair(a,b));invitations.remove(inviteKey(a,b));invitations.remove(inviteKey(b,a));setDirty();return true;
+    }
+    public record Ranking(String name,long balance,long energy){}
+    public java.util.List<Ranking> ranking(){
+        var rows=new java.util.ArrayList<Ranking>();
+        for(String k:balances.getAllKeys()){
+            String name=names.getString(k);if(name.isBlank())name="Company "+k.substring(0,Math.min(8,k.length()));
+            rows.add(new Ranking(name,balances.getLong(k),statistics.getLong(k)));
+        }
+        rows.sort(java.util.Comparator.comparingLong(Ranking::balance).reversed().thenComparing(Ranking::name));
+        return java.util.List.copyOf(rows);
+    }
     private CompoundTag quests=new CompoundTag(), kits=new CompoundTag();
     public int questIndex(UUID id){return quests.getInt(key(id));}
     public boolean claimQuest(UUID id){
@@ -123,14 +161,14 @@ public final class WorldEconomy extends SavedData {
         data.mode = Mode.valueOf(tag.getString("mode"));
         data.balances = tag.getCompound("balances").copy();
         data.energy=tag.getCompound("energy").copy(); data.tiers=tag.getCompound("tiers").copy(); data.statistics=tag.getCompound("statistics").copy();
-        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
+        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.income=tag.getCompound("income").copy();data.expenses=tag.getCompound("expenses").copy();data.names=tag.getCompound("names").copy();data.partners=tag.getCompound("partners").copy();data.invitations=tag.getCompound("invitations").copy();data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         tag.putString("mode", mode.name());
         tag.put("balances", balances.copy());
         tag.put("energy",energy.copy()); tag.put("tiers",tiers.copy()); tag.put("statistics",statistics.copy());
-        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
+        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("income",income.copy());tag.put("expenses",expenses.copy());tag.put("names",names.copy());tag.put("partners",partners.copy());tag.put("invitations",invitations.copy());tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
         return tag;
     }
     public Mode mode() { return mode; }
@@ -151,10 +189,10 @@ public final class WorldEconomy extends SavedData {
         if (amount <= 0) throw new IllegalArgumentException("amount");
         long balance = balance(player);
         if (balance < amount) return false;
-        balances.putLong(key(player), balance - amount); setDirty(); return true;
+        balances.putLong(key(player), balance - amount); expenses.putLong(key(player),FinanceMath.add(expenses(player),amount)); setDirty(); return true;
     }
     public void credit(UUID player, long amount) {
         if (amount <= 0) throw new IllegalArgumentException("amount");
-        balances.putLong(key(player), Math.addExact(balance(player), amount)); setDirty();
+        balances.putLong(key(player), Math.addExact(balance(player), amount)); income.putLong(key(player),FinanceMath.add(income(player),amount)); setDirty();
     }
 }
