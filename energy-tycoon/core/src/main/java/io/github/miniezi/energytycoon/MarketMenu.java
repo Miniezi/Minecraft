@@ -11,12 +11,28 @@ import net.minecraft.world.item.ItemStack;
 
 public final class MarketMenu extends AbstractContainerMenu {
     private final BlockPos pos;
+    private final int[] accountWords=new int[5];
+    public long displayedBalance(){long v=0;for(int i=0;i<4;i++)v|=(long)accountWords[i]<<(16*i);return v;}
+    public int displayedLicense(){return accountWords[4];}
+    private int accountWord(Inventory inv,int index){
+        if(!(inv.player instanceof ServerPlayer sp))return accountWords[index];
+        var d=WorldEconomy.get(sp.server);
+        if(d.mode()==WorldEconomy.Mode.UNSET)return 0;
+        return index==4?d.license(sp.getUUID()):(int)(d.balance(sp.getUUID())>>>(index*16))&65535;
+    }
     private final List<MarketCatalog.Offer> offers;
     public MarketMenu(int id, Inventory inv) { this(id,inv,null); }
     public MarketMenu(int id, Inventory inv, BlockPos pos) {
         super(MarketRegistry.MENU.get(),id);
         this.pos=pos;
         this.offers=MarketCatalog.offers();
+        for(int i=0;i<accountWords.length;i++){
+            final int n=i;
+            addDataSlot(new net.minecraft.world.inventory.DataSlot(){
+                public int get(){return accountWord(inv,n);}
+                public void set(int v){accountWords[n]=v&65535;}
+            });
+        }
     }
     public List<MarketCatalog.Offer> offers() { return offers; }
     @Override public boolean stillValid(Player player) {
