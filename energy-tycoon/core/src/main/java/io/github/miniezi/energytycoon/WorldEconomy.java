@@ -16,6 +16,14 @@ public final class WorldEconomy extends SavedData {
     private CompoundTag licenses=new CompoundTag(), debts=new CompoundTag(), contracts=new CompoundTag(), starts=new CompoundTag();
     private CompoundTag volume=new CompoundTag();
     private long marketDay=-1;
+    private CompoundTag islands=new CompoundTag();
+    private int nextIsland=0;
+    public int island(UUID id){String k=key(id);return islands.contains(k)?islands.getInt(k):-1;}
+    public int reserveIsland(UUID id){
+        int old=island(id);if(old>=0)return old;
+        if(nextIsland>=10000)throw new IllegalStateException("Island limit");
+        int n=nextIsland++;islands.putInt(key(id),n);setDirty();return n;
+    }
     public int license(UUID id){return Math.max(0,Math.min(Progression.count()-1,licenses.getInt(key(id))));}
     public boolean unlock(UUID id){
         int next=license(id)+1;
@@ -91,14 +99,14 @@ public final class WorldEconomy extends SavedData {
         data.mode = Mode.valueOf(tag.getString("mode"));
         data.balances = tag.getCompound("balances").copy();
         data.energy=tag.getCompound("energy").copy(); data.tiers=tag.getCompound("tiers").copy(); data.statistics=tag.getCompound("statistics").copy();
-        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");
+        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         tag.putString("mode", mode.name());
         tag.put("balances", balances.copy());
         tag.put("energy",energy.copy()); tag.put("tiers",tiers.copy()); tag.put("statistics",statistics.copy());
-        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);
+        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);
         return tag;
     }
     public Mode mode() { return mode; }
