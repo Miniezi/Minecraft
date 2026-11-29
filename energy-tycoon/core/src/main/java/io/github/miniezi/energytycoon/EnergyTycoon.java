@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 @Mod("energy_tycoon")
 public final class EnergyTycoon {
-    public EnergyTycoon(net.neoforged.bus.api.IEventBus modBus) { MarketRegistry.register(modBus); IndustryRegistry.register(modBus); NeoForge.EVENT_BUS.addListener(this::registerCommands); NeoForge.EVENT_BUS.addListener(IslandBootstrap::login); NeoForge.EVENT_BUS.addListener(IslandProtection::onBreak); NeoForge.EVENT_BUS.addListener(IslandProtection::onPlace); NeoForge.EVENT_BUS.addListener(IslandProtection::onUse); NeoForge.EVENT_BUS.addListener(IslandProtection::onAttack); }
+    public EnergyTycoon(net.neoforged.bus.api.IEventBus modBus) { MarketRegistry.register(modBus); IndustryRegistry.register(modBus); NeoForge.EVENT_BUS.addListener(this::registerCommands); NeoForge.EVENT_BUS.addListener(IslandBootstrap::login); NeoForge.EVENT_BUS.addListener(SkyblockSurvival::tick); NeoForge.EVENT_BUS.addListener(SkyblockSurvival::respawn); NeoForge.EVENT_BUS.addListener(IslandProtection::onBreak); NeoForge.EVENT_BUS.addListener(IslandProtection::onPlace); NeoForge.EVENT_BUS.addListener(IslandProtection::onUse); NeoForge.EVENT_BUS.addListener(IslandProtection::onAttack); }
     private void registerCommands(RegisterCommandsEvent event) {
         var mode = Commands.literal("mode").requires(s -> s.hasPermission(2));
         for (var option : WorldEconomy.Mode.values()) {
