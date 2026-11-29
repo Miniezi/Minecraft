@@ -20,7 +20,7 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   return super.keyPressed(key,scan,mods);
  }
  @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff20252b);}
- @Override protected void renderLabels(GuiGraphics g,int x,int y){
+ @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY){
   g.drawString(font,title,12,8,0xffffff);
   if(tab==2){
    var p=PowerGuide.PLANS.get(plan);
