@@ -1,0 +1,36 @@
+package io.github.miniezi.energytycoon;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.DataSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
+public final class CompanyMenu extends AbstractContainerMenu {
+ private final int[] words=new int[24];
+ public CompanyMenu(int id,Inventory inv){
+  super(MarketRegistry.COMPANY.get(),id);
+  for(int n=0;n<words.length;n++){
+   final int i=n;
+   addDataSlot(new DataSlot(){
+    public int get(){if(inv.player instanceof ServerPlayer sp)return (int)(metric(sp,i/4) >>> (16*(i%4)))&65535;return words[i];}
+    public void set(int v){words[i]=v&65535;}
+   });
+  }
+ }
+ private long metric(ServerPlayer sp,int index){
+  var d=WorldEconomy.get(sp.server);var u=sp.getUUID();
+  if(d.mode()==WorldEconomy.Mode.UNSET)return 0;
+  return switch(index){case 0->d.balance(u);case 1->d.debt(u);case 2->d.totalEnergy(u);case 3->d.license(u);case 4->d.tier(u);case 5->d.contractProgress(u);default->0;};
+ }
+ public long value(int index){long result=0;for(int n=0;n<4;n++)result|=(long)words[index*4+n]<<(16*n);return result;}
+ @Override public boolean stillValid(Player p){return p.level().isClientSide||p instanceof ServerPlayer sp&&WorldEconomy.get(sp.server).mode()!=WorldEconomy.Mode.UNSET;}
+ @Override public ItemStack quickMoveStack(Player p,int slot){return ItemStack.EMPTY;}
+ @Override public boolean clickMenuButton(Player p,int action){
+  if(!(p instanceof ServerPlayer sp)||!stillValid(p))return false;
+  var d=WorldEconomy.get(sp.server);var u=sp.getUUID();
+  boolean ok=switch(action){case 0->d.unlock(u);case 1->d.upgrade(u);case 2->d.claimContract(u);case 3->d.borrow(u,Progression.loanLimit(d.license(u)));case 4->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),d.debt(u)));default->false;};
+  sp.sendSystemMessage(Component.literal(ok?"Операция выполнена.":"Условия не выполнены."));
+  broadcastChanges();return ok;
+ }
+}
