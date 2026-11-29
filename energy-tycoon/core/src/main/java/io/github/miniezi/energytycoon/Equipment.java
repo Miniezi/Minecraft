@@ -50,5 +50,5 @@ public final class Equipment {
   new Entry("mekanismgenerators:fission_fuel_assembly",3500,4),new Entry("mekanismgenerators:fission_reactor_port",2500,4),
   new Entry("mekanismgenerators:fusion_reactor_frame",10000,5),new Entry("mekanismgenerators:fusion_reactor_controller",50000,5),
   new Entry("mekanismgenerators:fusion_reactor_port",20000,5));
- public static int required(String id){for(var e:CATALOG)if(e.id().equals(id))return e.license();return 0;}
+ public static int required(String id){for(var e:CATALOG)if(e.id().equals(id))return e.license();for(var m:TradeRules.IMPORTS)if(m.id().equals(id))return m.license();return 0;}
 }
