@@ -2,5 +2,6 @@
   "block.energy_tycoon.market_terminal": "Market Terminal",
   "block.energy_tycoon.grid_terminal": "Grid terminal",
   "block.energy_tycoon.export_terminal": "Export terminal",
-  "block.energy_tycoon.import_terminal": "Import terminal"
+  "block.energy_tycoon.import_terminal": "Import terminal",
+  "block.energy_tycoon.company_computer": "Company computer"
 }
