@@ -199,6 +199,7 @@ public final class WorldEconomy extends SavedData {
         if(license(id)<c.requiredLevel()||contractProgress(id)<c.requiredFE()||balance(id)>Long.MAX_VALUE-c.bonus())return false;
         credit(id,c.bonus());contracts.putInt(key(id),i+1);starts.putLong(key(id),totalEnergy(id));setDirty();return true;
     }
+    public long marketVolume(String item){return currentDay==marketDay?volume.getLong(item):0;}
     public long quoteExport(String item,long base,long day){
         return Progression.exportPrice(base,day==marketDay?volume.getLong(item):0);
     }
