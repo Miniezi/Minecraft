@@ -8,8 +8,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
 public final class CompanyMenu extends AbstractContainerMenu {
  private final int[] words=new int[24];
- public CompanyMenu(int id,Inventory inv){
-  super(MarketRegistry.COMPANY.get(),id);
+ private final net.minecraft.core.BlockPos pos;
+ public CompanyMenu(int id,Inventory inv){this(id,inv,null);}
+ public CompanyMenu(int id,Inventory inv,net.minecraft.core.BlockPos pos){
+  super(MarketRegistry.COMPANY.get(),id);this.pos=pos;
   for(int n=0;n<words.length;n++){
    final int i=n;
    addDataSlot(new DataSlot(){
@@ -24,7 +26,7 @@ public final class CompanyMenu extends AbstractContainerMenu {
   return switch(index){case 0->d.balance(u);case 1->d.debt(u);case 2->d.totalEnergy(u);case 3->d.license(u);case 4->d.tier(u);case 5->d.contractProgress(u);default->0;};
  }
  public long value(int index){long result=0;for(int n=0;n<4;n++)result|=(long)words[index*4+n]<<(16*n);return result;}
- @Override public boolean stillValid(Player p){return p.level().isClientSide||p instanceof ServerPlayer sp&&WorldEconomy.get(sp.server).mode()!=WorldEconomy.Mode.UNSET;}
+ @Override public boolean stillValid(Player p){return p.level().isClientSide||p instanceof ServerPlayer sp&&WorldEconomy.get(sp.server).mode()!=WorldEconomy.Mode.UNSET&&(pos==null||(p.level().getBlockState(pos).is(MarketRegistry.COMPUTER.get())&&p.distanceToSqr(pos.getX()+0.5,pos.getY()+0.5,pos.getZ()+0.5)<=64));}
  @Override public ItemStack quickMoveStack(Player p,int slot){return ItemStack.EMPTY;}
  @Override public boolean clickMenuButton(Player p,int action){
   if(!(p instanceof ServerPlayer sp)||!stillValid(p))return false;
