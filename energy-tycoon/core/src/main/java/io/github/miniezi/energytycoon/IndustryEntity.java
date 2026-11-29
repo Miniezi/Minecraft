@@ -65,7 +65,7 @@ public final class IndustryEntity extends BlockEntity {
    check(slot);var d=data();if(d==null||!enabled||!isItemValid(slot,stack))return stack;
    int n=limit(stack.getCount(),simulate);long day=((ServerLevel)level).getServer().overworld().getGameTime()/24000;long price=d.quoteExport(id(stack),TradeRules.sell(id(stack)),day);
    if(n==0||d.balance(owner)>Long.MAX_VALUE-price*n)return stack;
-   if(!simulate){d.credit(owner,price*n);d.recordExport(id(stack),n,day);moved+=n;}
+   if(!simulate){d.credit(owner,price*n);d.recordExport(id(stack),n,day);d.recordSupply(owner,id(stack),n);moved+=n;}
    return stack.copyWithCount(stack.getCount()-n);
   }
   public ItemStack extractItem(int slot,int amount,boolean simulate){
@@ -75,7 +75,7 @@ public final class IndustryEntity extends BlockEntity {
    if(item==net.minecraft.world.item.Items.AIR)return ItemStack.EMPTY;
    int n=(int)Math.min(Math.min(limit(amount,simulate),new ItemStack(item).getMaxStackSize()),d.balance(owner)/price);
    if(n<=0)return ItemStack.EMPTY;
-   if(!simulate){if(!d.debit(owner,price*n))return ItemStack.EMPTY;moved+=n;}
+   if(!simulate){if(!d.debit(owner,price*n))return ItemStack.EMPTY;d.recordImport(owner,n);moved+=n;}
    return new ItemStack(item,n);
   }
  };
