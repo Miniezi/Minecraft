@@ -1,0 +1,28 @@
+package io.github.miniezi.energytycoon;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+public final class IslandProtection {
+ private IslandProtection(){}
+ private static boolean allowed(ServerPlayer player,BlockPos pos){
+  if(player.level().dimension()!=Level.OVERWORLD||player.hasPermissions(2))return true;
+  return WorldEconomy.get(player.server).canInteract(player.getUUID(),pos.getX(),pos.getZ());
+ }
+ public static void onBreak(BlockEvent.BreakEvent e){
+  if(e.getPlayer() instanceof ServerPlayer p&&!allowed(p,e.getPos()))e.setCanceled(true);
+ }
+ public static void onPlace(BlockEvent.EntityPlaceEvent e){
+  if(e.getEntity() instanceof ServerPlayer p&&!allowed(p,e.getPos()))e.setCanceled(true);
+ }
+ public static void onUse(PlayerInteractEvent.RightClickBlock e){
+  if(e.getEntity() instanceof ServerPlayer p&&(!allowed(p,e.getPos())||!allowed(p,e.getPos().relative(e.getFace()))))e.setCanceled(true);
+ }
+ public static void onAttack(AttackEntityEvent e){
+  if(e.getEntity() instanceof ServerPlayer p&&!allowed(p,e.getTarget().blockPosition()))e.setCanceled(true);
+ }
+}
