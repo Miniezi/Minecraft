@@ -5,6 +5,9 @@ public final class Equipment {
  private Equipment(){}
  public record Entry(String id,long price,int license){}
  public static final List<Entry> CATALOG=List.of(
+  new Entry("minecraft:book",8,0),new Entry("minecraft:paper",2,0),new Entry("minecraft:leather",5,0),
+  new Entry("minecraft:clay_ball",3,0),new Entry("minecraft:quartz",8,1),
+  new Entry("minecraft:lapis_lazuli",5,0),new Entry("minecraft:diamond",100,1),
   new Entry("minecraft:iron_ingot",18,0),new Entry("minecraft:copper_ingot",12,0),
   new Entry("minecraft:stick",1,0),new Entry("minecraft:bucket",35,0),
   new Entry("minecraft:water_bucket",40,0),new Entry("minecraft:redstone",5,0),
@@ -26,7 +29,11 @@ public final class Equipment {
   new Entry("mekanism:advanced_universal_cable",20,2),new Entry("mekanism:elite_universal_cable",60,3),
   new Entry("mekanism:purification_chamber",1500,3),new Entry("mekanism:chemical_injection_chamber",3000,3),
   new Entry("mekanismgenerators:turbine_casing",500,3),new Entry("mekanismgenerators:turbine_rotor",1500,3),
-  new Entry("mekanismgenerators:turbine_blade",800,3),new Entry("mekanismgenerators:fission_reactor_casing",1200,4),
+  new Entry("mekanismgenerators:turbine_blade",800,3),new Entry("mekanismgenerators:rotational_complex",2000,3),
+  new Entry("mekanismgenerators:saturating_condenser",800,3),
+  new Entry("mekanismgenerators:turbine_vent",750,3),
+  new Entry("mekanismgenerators:turbine_valve",1000,3),
+  new Entry("mekanismgenerators:fission_reactor_casing",1200,4),
   new Entry("mekanismgenerators:fission_fuel_assembly",3500,4),new Entry("mekanismgenerators:fission_reactor_port",2500,4),
   new Entry("mekanismgenerators:fusion_reactor_frame",10000,5),new Entry("mekanismgenerators:fusion_reactor_controller",50000,5),
   new Entry("mekanismgenerators:fusion_reactor_port",20000,5));
