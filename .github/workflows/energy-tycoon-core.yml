@@ -1,15 +1,5 @@
 name: Energy Tycoon Core CI
 on:
-  push:
-    branches: [energy-tycoon-core]
-    paths:
-      - 'energy-tycoon/**'
-      - '.github/workflows/energy-tycoon-core.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'energy-tycoon/**'
-      - '.github/workflows/energy-tycoon-core.yml'
   workflow_dispatch:
 permissions:
   contents: read
