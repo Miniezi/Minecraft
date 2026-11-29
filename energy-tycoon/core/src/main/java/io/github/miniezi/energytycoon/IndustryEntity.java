@@ -14,13 +14,21 @@ public final class IndustryEntity extends BlockEntity {
  private String selected="minecraft:raw_iron";
  private long tick=Long.MIN_VALUE;
  private int moved;
+ private boolean enabled=true;
+ public boolean enabled(){return enabled;}
+ public int kind(){return getBlockState().is(IndustryRegistry.GRID.get())?0:getBlockState().is(IndustryRegistry.IMPORT.get())?1:2;}
+ public static final java.util.List<String> IMPORTS=java.util.List.of("minecraft:raw_iron","minecraft:raw_copper","minecraft:raw_gold","minecraft:coal");
+ public int selection(){return Math.max(0,IMPORTS.indexOf(selected));}
+ public boolean toggle(UUID id){if(!permitted(id))return false;enabled=!enabled;setChanged();return true;}
+ public boolean select(UUID id,int n){if(!permitted(id)||kind()!=1||n<0||n>=IMPORTS.size())return false;selected=IMPORTS.get(n);setChanged();return true;}
+ public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));default->0;};}
  public IndustryEntity(BlockPos p,BlockState s){super(IndustryRegistry.ENTITY.get(),p,s);}
  public void claim(UUID id){if(owner==null){owner=id;setChanged();}}
  private WorldEconomy data(){
   if(owner==null || isRemoved() || !(level instanceof ServerLevel sl)) return null;
   var d=WorldEconomy.get(sl.getServer()); return d.mode()==WorldEconomy.Mode.UNSET?null:d;
  }
- private boolean permitted(UUID id){var d=data(); return d!=null&&(owner.equals(id)||d.mode()==WorldEconomy.Mode.COOPERATIVE);}
+ public boolean permitted(UUID id){var d=data(); return d!=null&&(owner.equals(id)||d.mode()==WorldEconomy.Mode.COOPERATIVE);}
  public String status(UUID id){
   if(!permitted(id)) return "Терминал недоступен.";
   var d=data();return "Баланс: "+d.balance(owner)+" | Сеть: "+Economy.gridLimit(d.tier(owner))+" FE/t | Всего FE: "+d.totalEnergy(owner)+" | Импорт: "+selected;
@@ -38,12 +46,12 @@ public final class IndustryEntity extends BlockEntity {
   return Math.min(request,Math.max(0,16-moved));
  }
  public final IEnergyStorage power=new IEnergyStorage(){
-  public int receiveEnergy(int max,boolean simulate){var d=data();return d==null?0:d.receive(owner,max,((ServerLevel)level).getServer().overworld().getGameTime(),simulate);}
+  public int receiveEnergy(int max,boolean simulate){var d=data();return d==null||!enabled?0:d.receive(owner,max,((ServerLevel)level).getServer().overworld().getGameTime(),simulate);}
   public int extractEnergy(int max,boolean simulate){return 0;}
   public int getEnergyStored(){return 0;}
   public int getMaxEnergyStored(){var d=data();return d==null?0:(int)Economy.gridLimit(d.tier(owner));}
   public boolean canExtract(){return false;}
-  public boolean canReceive(){return data()!=null;}
+  public boolean canReceive(){return enabled&&data()!=null;}
  };
  public final IItemHandler items=new IItemHandler(){
   public int getSlots(){return 1;}
@@ -54,14 +62,14 @@ public final class IndustryEntity extends BlockEntity {
   private String id(ItemStack stack){return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();}
   private boolean plain(ItemStack stack){return ItemStack.isSameItemSameComponents(stack,new ItemStack(stack.getItem()));}
   public ItemStack insertItem(int slot,ItemStack stack,boolean simulate){
-   check(slot);var d=data();if(d==null||!isItemValid(slot,stack))return stack;
+   check(slot);var d=data();if(d==null||!enabled||!isItemValid(slot,stack))return stack;
    int n=limit(stack.getCount(),simulate);long day=((ServerLevel)level).getServer().overworld().getGameTime()/24000;long price=d.quoteExport(id(stack),TradeRules.sell(id(stack)),day);
    if(n==0||d.balance(owner)>Long.MAX_VALUE-price*n)return stack;
    if(!simulate){d.credit(owner,price*n);d.recordExport(id(stack),n,day);moved+=n;}
    return stack.copyWithCount(stack.getCount()-n);
   }
   public ItemStack extractItem(int slot,int amount,boolean simulate){
-   check(slot);var d=data();if(d==null||!getBlockState().is(IndustryRegistry.IMPORT.get()))return ItemStack.EMPTY;
+   check(slot);var d=data();if(d==null||!enabled||!getBlockState().is(IndustryRegistry.IMPORT.get()))return ItemStack.EMPTY;
    long price=TradeRules.buy(selected);if(price<=0)return ItemStack.EMPTY;
    var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(selected));
    if(item==net.minecraft.world.item.Items.AIR)return ItemStack.EMPTY;
@@ -71,6 +79,6 @@ public final class IndustryEntity extends BlockEntity {
    return new ItemStack(item,n);
   }
  };
- @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider p){super.saveAdditional(t,p);if(owner!=null)t.putUUID("owner",owner);t.putString("selected",selected);}
- @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider p){super.loadAdditional(t,p);owner=t.hasUUID("owner")?t.getUUID("owner"):null;if(t.contains("selected"))selected=t.getString("selected");}
+ @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider p){super.saveAdditional(t,p);if(owner!=null)t.putUUID("owner",owner);t.putString("selected",selected);t.putBoolean("enabled",enabled);}
+ @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider p){super.loadAdditional(t,p);owner=t.hasUUID("owner")?t.getUUID("owner"):null;if(t.contains("selected"))selected=t.getString("selected");enabled=!t.contains("enabled")||t.getBoolean("enabled");}
 }
