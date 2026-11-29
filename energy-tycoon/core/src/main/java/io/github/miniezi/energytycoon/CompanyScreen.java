@@ -9,12 +9,14 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  private int plan=0;
  private int project=0,materialPage=0;
  private Button projectNext,projectPrev,materialNext;
- private Button supplyClaim;
+ private Button supplyClaim,exchangeNext,exchangePrev,exchangeMode;
+ private int exchangePage=0;
+ private boolean exchangeImport=false;
  private final java.util.List<Button> actions=new java.util.ArrayList<>();
  public CompanyScreen(CompanyMenu m,Inventory i,Component t){super(m,i,t);imageWidth=300;imageHeight=244;}
  @Override protected void init(){
   super.init();actions.clear();
-  addRenderableWidget(Button.builder(Component.literal("Разделы >"),b->{tab=(tab+1)%5;for(var a:actions)a.visible=tab==0;supplyClaim.visible=tab==3;projectNext.visible=projectPrev.visible=materialNext.visible=tab==4;}).bounds(leftPos+164,topPos+4,124,18).build());
+  addRenderableWidget(Button.builder(Component.literal("Разделы >"),b->{tab=(tab+1)%6;for(var a:actions)a.visible=tab==0;supplyClaim.visible=tab==3;projectNext.visible=projectPrev.visible=materialNext.visible=tab==4;exchangeNext.visible=exchangePrev.visible=exchangeMode.visible=tab==5;}).bounds(leftPos+164,topPos+4,124,18).build());
   String[] labels={"Лицензия","Улучшить сеть","Контракт","Взять кредит","Погасить долг","Награда квеста"};
   for(int i=0;i<labels.length;i++){final int a=i;actions.add(addRenderableWidget(Button.builder(Component.literal(labels[i]),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,a);}).bounds(leftPos+12+(i%2)*138,topPos+166+(i/2)*24,132,20).build()));actions.get(i).visible=tab==0;}
   supplyClaim=addRenderableWidget(Button.builder(Component.literal("Получить премию за поставку"),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,6);}).bounds(leftPos+12,topPos+200,276,22).build());
@@ -23,7 +25,12 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   projectNext=addRenderableWidget(Button.builder(Component.literal("Проект >"),b->{project=(project+1)%StationProjects.PROJECTS.size();materialPage=0;}).bounds(leftPos+200,topPos+210,88,20).build());
   materialNext=addRenderableWidget(Button.builder(Component.literal("Материалы >"),b->{materialPage=(materialPage+1)%((StationProjects.PROJECTS.get(project).materials().size()+4)/5);}).bounds(leftPos+102,topPos+210,94,20).build());
   projectNext.visible=projectPrev.visible=materialNext.visible=tab==4;
+  exchangePrev=addRenderableWidget(Button.builder(Component.literal("<"),b->{exchangePage=Math.floorMod(exchangePage-1,exchangePages());}).bounds(leftPos+12,topPos+210,44,20).build());
+  exchangeNext=addRenderableWidget(Button.builder(Component.literal(">"),b->{exchangePage=(exchangePage+1)%exchangePages();}).bounds(leftPos+244,topPos+210,44,20).build());
+  exchangeMode=addRenderableWidget(Button.builder(Component.literal("Импорт / Экспорт"),b->{exchangeImport=!exchangeImport;exchangePage=0;}).bounds(leftPos+65,topPos+210,170,20).build());
+  exchangeNext.visible=exchangePrev.visible=exchangeMode.visible=tab==5;
  }
+ private int exchangePages(){return ((exchangeImport?TradeRules.IMPORTS.size():TradeRules.EXPORTS.size())+5)/6;}
  @Override public boolean keyPressed(int key,int scan,int mods){
   if(tab==2&&(key==262||key==263)){plan=Math.floorMod(plan+(key==262?1:-1),PowerGuide.PLANS.size());return true;}
   return super.keyPressed(key,scan,mods);
@@ -31,6 +38,27 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff20252b);}
  @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY){
   g.drawString(font,title,12,8,0xffffff);
+  if(tab==5){
+   g.drawString(font,exchangeImport?"Биржа — закупка сырья":"Биржа — продажа продукции",12,30,0xffe6be75);
+   g.drawString(font,"Товар",12,52,0xffaaaaaa);
+   g.drawString(font,"Цена",170,52,0xffaaaaaa);
+   g.drawString(font,exchangeImport?"Лиц.":"Объём",230,52,0xffaaaaaa);
+   var list=exchangeImport?TradeRules.IMPORTS:TradeRules.EXPORTS;
+   for(int i=0;i<6;i++){
+    int n=exchangePage*6+i;if(n>=list.size())break;
+    var m=list.get(n);
+    var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(m.id()));
+    boolean available=item!=net.minecraft.world.item.Items.AIR&&menu.value(3)>=m.license();
+    int y=70+i*20;
+    g.fill(12,y-3,288,y+13,i%2==0?0xff29343e:0xff20252b);
+    g.drawString(font,font.plainSubstrByWidth(item==net.minecraft.world.item.Items.AIR?m.id():item.getDescription().getString(),150),12,y,available?0xffffff:0xffc97e78);
+    long price=exchangeImport?m.price():menu.value(43+n*2);
+    g.drawString(font,Long.toString(price),170,y,0xffe6be75);
+    g.drawString(font,Long.toString(exchangeImport?m.license()+1:menu.value(44+n*2)),230,y,0xffaaaaaa);
+   }
+   g.drawString(font,"Страница "+(exchangePage+1)+" / "+exchangePages(),12,192,0xffaaaaaa);
+   return;
+  }
   if(tab==4){
    var p=StationProjects.PROJECTS.get(project);
    g.drawString(font,p.name(),12,30,0xffe6be75);
