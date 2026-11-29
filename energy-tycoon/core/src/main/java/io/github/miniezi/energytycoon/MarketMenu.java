@@ -31,6 +31,7 @@ public final class MarketMenu extends AbstractContainerMenu {
         var offer=offers.get(index);
         var data=WorldEconomy.get(sp.server);
         if(data.mode()==WorldEconomy.Mode.UNSET) return false;
+        if(data.license(sp.getUUID())<Equipment.required(offer.id())){sp.sendSystemMessage(Component.literal("Нужна лицензия уровня "+Equipment.required(offer.id())));return false;}
         long cost=Economy.cost(offer.price(),amount);
         // Deliver only if there is sufficient room in the normal inventory.
         int room=0;
