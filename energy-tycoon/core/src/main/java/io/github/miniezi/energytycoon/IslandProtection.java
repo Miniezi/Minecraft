@@ -20,7 +20,7 @@ public final class IslandProtection {
   if(e.getEntity() instanceof ServerPlayer p&&!allowed(p,e.getPos()))e.setCanceled(true);
  }
  public static void onUse(PlayerInteractEvent.RightClickBlock e){
-  if(e.getEntity() instanceof ServerPlayer p&&(!allowed(p,e.getPos())||!allowed(p,e.getPos().relative(e.getFace()))))e.setCanceled(true);
+  if(e.getEntity() instanceof ServerPlayer p&&(!allowed(p,e.getPos())||(e.getFace()!=null&&!allowed(p,e.getPos().relative(e.getFace())) )))e.setCanceled(true);
  }
  public static void onAttack(AttackEntityEvent e){
   if(e.getEntity() instanceof ServerPlayer p&&!allowed(p,e.getTarget().blockPosition()))e.setCanceled(true);
