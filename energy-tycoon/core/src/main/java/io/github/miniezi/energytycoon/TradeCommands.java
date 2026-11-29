@@ -27,15 +27,15 @@ public final class TradeCommands {
     if(loc==null||net.minecraft.core.registries.BuiltInRegistries.ITEM.get(loc)==net.minecraft.world.item.Items.AIR)return 0;
     int count=com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"count");long price=LongArgumentType.getLong(c,"price");
     if(!d.listResource(p.getUUID(),q.getUUID(),loc.toString(),count,price,p.server.overworld().getGameTime()))return 0;
-    q.sendSystemMessage(Component.literal("Продажа: "+count+" "+loc+" за "+price+". /etcore trade buy "+p.getScoreboardName()+" "+price));return 1;
+    q.sendSystemMessage(Component.literal("Продажа: "+count+" "+loc+" за "+price+". /etcore trade buy "+p.getScoreboardName()+" "+loc+" "+count+" "+price));return 1;
    }))))))
-   .then(Commands.literal("buy").then(Commands.argument("player",EntityArgument.player()).then(Commands.argument("price",LongArgumentType.longArg(1,1000000000L)).executes(c->{
+   .then(Commands.literal("buy").then(Commands.argument("player",EntityArgument.player()).then(Commands.argument("item",com.mojang.brigadier.arguments.StringArgumentType.word()).then(Commands.argument("count",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,64)).then(Commands.argument("price",LongArgumentType.longArg(1,1000000000L)).executes(c->{
     var buyer=c.getSource().getPlayerOrException();var seller=EntityArgument.getPlayer(c,"player");var d=WorldEconomy.get(buyer.server);
     var offer=d.resourceOffer(seller.getUUID(),buyer.getUUID(),buyer.server.overworld().getGameTime());
-    if(!offer.contains("item")||offer.getLong("price")!=LongArgumentType.getLong(c,"price"))return 0;
+    if(!offer.contains("item")||!offer.getString("item").equals(com.mojang.brigadier.arguments.StringArgumentType.getString(c,"item"))||offer.getInt("count")!=com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"count")||offer.getLong("price")!=LongArgumentType.getLong(c,"price"))return 0;
     if(!ResourceTrade.execute(seller,buyer,offer.getString("item"),offer.getInt("count"),offer.getLong("price")))return 0;
     d.removeResourceOffer(seller.getUUID(),buyer.getUUID());return 1;
-   }))))
+   }))))))
    .then(Commands.literal("withdraw").then(Commands.argument("player",EntityArgument.player()).executes(c->{
     var p=c.getSource().getPlayerOrException();return WorldEconomy.get(p.server).removeResourceOffer(p.getUUID(),EntityArgument.getPlayer(c,"player").getUUID())?1:0;
    })))
