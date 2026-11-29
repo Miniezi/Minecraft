@@ -10,7 +10,11 @@ public final class IslandBootstrap {
   var server=p.server;var level=server.overworld();var d=WorldEconomy.get(server);
   if(d.mode()==WorldEconomy.Mode.UNSET)return false;
   int i=d.island(p.getUUID());
-  if(i>=0){var c=IslandLayout.center(i);p.teleportTo(level,c.x()+0.5,IslandLayout.Y+1,c.z()+0.5,p.getYRot(),p.getXRot());return true;}
+  if(i>=0){
+   var c=IslandLayout.center(i);var floor=new BlockPos(c.x(),IslandLayout.Y,c.z());
+   if(!level.getBlockState(floor).isFaceSturdy(level,floor,net.minecraft.core.Direction.UP)||!level.getBlockState(floor.above()).isAir()||!level.getBlockState(floor.above(2)).isAir())return false;
+   p.teleportTo(level,c.x()+0.5,IslandLayout.Y+1,c.z()+0.5,p.getYRot(),p.getXRot());return true;
+  }
   if(d.nextIslandIndex()>=10000)return false;
   var c=IslandLayout.center(d.nextIslandIndex());
   for(int x=-5;x<=5;x++)for(int z=-5;z<=5;z++)for(int y=0;y<=3;y++)
