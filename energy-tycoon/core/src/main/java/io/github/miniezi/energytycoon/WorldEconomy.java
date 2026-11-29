@@ -19,6 +19,7 @@ public final class WorldEconomy extends SavedData {
     private CompoundTag islands=new CompoundTag();
     private int nextIsland=0;
     public int island(UUID id){String k=key(id);return islands.contains(k)?islands.getInt(k):-1;}
+    public int nextIslandIndex(){return nextIsland;}
     public int reserveIsland(UUID id){
         int old=island(id);if(old>=0)return old;
         if(nextIsland>=10000)throw new IllegalStateException("Island limit");
