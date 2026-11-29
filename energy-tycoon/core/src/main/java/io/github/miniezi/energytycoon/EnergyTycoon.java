@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 @Mod("energy_tycoon")
 public final class EnergyTycoon {
-    public EnergyTycoon(net.neoforged.bus.api.IEventBus modBus) { MarketRegistry.register(modBus); IndustryRegistry.register(modBus); NeoForge.EVENT_BUS.addListener(this::registerCommands); NeoForge.EVENT_BUS.addListener(IslandProtection::onBreak); NeoForge.EVENT_BUS.addListener(IslandProtection::onPlace); NeoForge.EVENT_BUS.addListener(IslandProtection::onUse); NeoForge.EVENT_BUS.addListener(IslandProtection::onAttack); }
+    public EnergyTycoon(net.neoforged.bus.api.IEventBus modBus) { MarketRegistry.register(modBus); IndustryRegistry.register(modBus); NeoForge.EVENT_BUS.addListener(this::registerCommands); NeoForge.EVENT_BUS.addListener(IslandBootstrap::login); NeoForge.EVENT_BUS.addListener(IslandProtection::onBreak); NeoForge.EVENT_BUS.addListener(IslandProtection::onPlace); NeoForge.EVENT_BUS.addListener(IslandProtection::onUse); NeoForge.EVENT_BUS.addListener(IslandProtection::onAttack); }
     private void registerCommands(RegisterCommandsEvent event) {
         var mode = Commands.literal("mode").requires(s -> s.hasPermission(2));
         for (var option : WorldEconomy.Mode.values()) {
@@ -25,6 +25,13 @@ public final class EnergyTycoon {
         }
         event.getDispatcher().register(Commands.literal("etcore")
             .then(mode)
+            .then(Commands.literal("skyblock_enable").requires(s->s.hasPermission(2)).executes(c->{
+                var sp=c.getSource().getPlayerOrException();
+                var d=WorldEconomy.get(sp.server);d.enableSkyblock();IslandBootstrap.rules(sp);
+                if(d.mode()==WorldEconomy.Mode.UNSET)sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,p)->new SetupMenu(id,inv),Component.literal("ENERGY TYCOON")));
+                else for(var p:sp.server.getPlayerList().getPlayers())if(d.island(p.getUUID())<0)IslandBootstrap.join(p);
+                return 1;
+            }))
             .then(Commands.literal("setup").requires(s->s.hasPermission(2)).executes(c->{
                 var sp=c.getSource().getPlayerOrException();
                 if(WorldEconomy.get(sp.server).mode()!=WorldEconomy.Mode.UNSET)return 0;
