@@ -16,9 +16,6 @@
     "jade",
     "jei",
     "sophisticated-storage",
-    "ftb-quests",
-    "ftb-teams",
-    "ftb-library",
     "chipped",
     "rechiseled",
     "framedblocks",
@@ -38,11 +35,18 @@
   ],
   "excluded": [
     "create",
-    "powah"
+    "powah",
+    "lightmans-currency",
+    "lc-tech"
   ],
   "market": {
     "energyFEPerCopper": 100000,
     "decor": "buy-only, registry-filtered",
     "currency": "energy_tycoon:internal_account"
-  }
+  },
+  "optionalMods": [
+    "ftb-quests",
+    "ftb-teams",
+    "ftb-library"
+  ]
 }
