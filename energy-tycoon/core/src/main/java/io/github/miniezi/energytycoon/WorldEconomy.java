@@ -18,6 +18,31 @@ public final class WorldEconomy extends SavedData {
     private long marketDay=-1;
     private CompoundTag history=new CompoundTag(), access=new CompoundTag(), orders=new CompoundTag();
     private long currentDay=0;
+    private CompoundTag importReserve=new CompoundTag(), importBudget=new CompoundTag(), importLedger=new CompoundTag();
+    public int reserveIndex(UUID id){return Math.max(0,Math.min(ImportPolicy.RESERVES.length-1,importReserve.getInt(key(id))));}
+    public int budgetIndex(UUID id){return Math.max(0,Math.min(ImportPolicy.BUDGETS.length-1,importBudget.getInt(key(id))));}
+    public void cycleReserve(UUID id){importReserve.putInt(key(id),ImportPolicy.cycle(reserveIndex(id),ImportPolicy.RESERVES.length));setDirty();}
+    public void cycleBudget(UUID id){importBudget.putInt(key(id),ImportPolicy.cycle(budgetIndex(id),ImportPolicy.BUDGETS.length));setDirty();}
+    public long importSpent(UUID id){var row=importLedger.getCompound(key(id));return row.getLong("day")==currentDay?row.getLong("spent"):0;}
+    public int affordableImport(UUID id,long price,int count){return ImportPolicy.affordable(balance(id),ImportPolicy.RESERVES[reserveIndex(id)],ImportPolicy.BUDGETS[budgetIndex(id)],importSpent(id),price,count);}
+    public boolean payImport(UUID id,long price,int count){
+        if(count<=0||affordableImport(id,price,count)!=count)return false;
+        long cost=price*count;
+        if(!debit(id,cost))return false;
+        var row=new CompoundTag();row.putLong("day",currentDay);row.putLong("spent",FinanceMath.add(importSpent(id),cost));importLedger.put(key(id),row);
+        recordImport(id,count);setDirty();return true;
+    }
+    private final java.util.Map<String,Long> previousPower=new java.util.HashMap<>();
+    private long powerSampleTick=Long.MIN_VALUE;
+    public long recentPower(UUID id,long now){
+        rotatePower(now);return previousPower.getOrDefault(key(id),0L);
+    }
+    private void rotatePower(long now){
+        if(powerSampleTick==now)return;
+        previousPower.clear();
+        if(powerSampleTick!=Long.MIN_VALUE&&now==powerSampleTick+1)previousPower.putAll(used);
+        used.clear();powerSampleTick=now;tick=now;
+    }
     private CompoundTag resourceOffers=new CompoundTag();
     private CompoundTag supplyIndex=new CompoundTag(), supplyDelivered=new CompoundTag(), exportedItems=new CompoundTag(), importedItems=new CompoundTag();
     public int supplyIndex(UUID id){return Math.max(0,Math.min(SupplyContracts.ORDERS.size(),supplyIndex.getInt(key(id))));}
@@ -193,7 +218,7 @@ public final class WorldEconomy extends SavedData {
     public int receive(UUID owner,int request,long now,boolean simulate) {
         if(mode==Mode.UNSET || request<=0) return 0;
         String k=key(owner);
-        if(now!=tick) { used.clear(); tick=now; }
+        rotatePower(now);
         long allowed=Math.max(0,Economy.gridLimit(tier(owner))-used.getOrDefault(k,0L));
         int accepted=(int)Math.min(request,allowed);
         if(accepted==0) return 0;
@@ -225,14 +250,14 @@ public final class WorldEconomy extends SavedData {
         data.mode = Mode.valueOf(tag.getString("mode"));
         data.balances = tag.getCompound("balances").copy();
         data.energy=tag.getCompound("energy").copy(); data.tiers=tag.getCompound("tiers").copy(); data.statistics=tag.getCompound("statistics").copy();
-        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.history=tag.getCompound("history").copy();data.resourceOffers=tag.getCompound("resourceOffers").copy();data.supplyIndex=tag.getCompound("supplyIndex").copy();data.supplyDelivered=tag.getCompound("supplyDelivered").copy();data.exportedItems=tag.getCompound("exportedItems").copy();data.importedItems=tag.getCompound("importedItems").copy();data.access=tag.getCompound("access").copy();data.orders=tag.getCompound("orders").copy();data.income=tag.getCompound("income").copy();data.expenses=tag.getCompound("expenses").copy();data.names=tag.getCompound("names").copy();data.partners=tag.getCompound("partners").copy();data.invitations=tag.getCompound("invitations").copy();data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
+        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.history=tag.getCompound("history").copy();data.resourceOffers=tag.getCompound("resourceOffers").copy();data.supplyIndex=tag.getCompound("supplyIndex").copy();data.supplyDelivered=tag.getCompound("supplyDelivered").copy();data.exportedItems=tag.getCompound("exportedItems").copy();data.importedItems=tag.getCompound("importedItems").copy();data.importReserve=tag.getCompound("importReserve").copy();data.importBudget=tag.getCompound("importBudget").copy();data.importLedger=tag.getCompound("importLedger").copy();data.access=tag.getCompound("access").copy();data.orders=tag.getCompound("orders").copy();data.income=tag.getCompound("income").copy();data.expenses=tag.getCompound("expenses").copy();data.names=tag.getCompound("names").copy();data.partners=tag.getCompound("partners").copy();data.invitations=tag.getCompound("invitations").copy();data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         tag.putString("mode", mode.name());
         tag.put("balances", balances.copy());
         tag.put("energy",energy.copy()); tag.put("tiers",tiers.copy()); tag.put("statistics",statistics.copy());
-        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("history",history.copy());tag.put("resourceOffers",resourceOffers.copy());tag.put("supplyIndex",supplyIndex.copy());tag.put("supplyDelivered",supplyDelivered.copy());tag.put("exportedItems",exportedItems.copy());tag.put("importedItems",importedItems.copy());tag.put("access",access.copy());tag.put("orders",orders.copy());tag.put("income",income.copy());tag.put("expenses",expenses.copy());tag.put("names",names.copy());tag.put("partners",partners.copy());tag.put("invitations",invitations.copy());tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
+        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("history",history.copy());tag.put("resourceOffers",resourceOffers.copy());tag.put("supplyIndex",supplyIndex.copy());tag.put("supplyDelivered",supplyDelivered.copy());tag.put("exportedItems",exportedItems.copy());tag.put("importedItems",importedItems.copy());tag.put("importReserve",importReserve.copy());tag.put("importBudget",importBudget.copy());tag.put("importLedger",importLedger.copy());tag.put("access",access.copy());tag.put("orders",orders.copy());tag.put("income",income.copy());tag.put("expenses",expenses.copy());tag.put("names",names.copy());tag.put("partners",partners.copy());tag.put("invitations",invitations.copy());tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
         return tag;
     }
     public Mode mode() { return mode; }
