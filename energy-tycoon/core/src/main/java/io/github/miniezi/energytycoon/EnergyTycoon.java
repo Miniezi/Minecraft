@@ -44,6 +44,7 @@ public final class EnergyTycoon {
             }))
             .then(BusinessCommands.tree())
             .then(CompanyCommands.tree())
+            .then(TradeCommands.tree())
             .then(IslandCommands.tree())
             .then(Commands.literal("grid_upgrade").executes(ctx -> {
                 var player=ctx.getSource().getPlayerOrException();
