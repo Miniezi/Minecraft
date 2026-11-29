@@ -16,6 +16,18 @@ public final class WorldEconomy extends SavedData {
     private CompoundTag licenses=new CompoundTag(), debts=new CompoundTag(), contracts=new CompoundTag(), starts=new CompoundTag();
     private CompoundTag volume=new CompoundTag();
     private long marketDay=-1;
+    private CompoundTag quests=new CompoundTag(), kits=new CompoundTag();
+    public int questIndex(UUID id){return quests.getInt(key(id));}
+    public boolean claimQuest(UUID id){
+        int i=questIndex(id);if(i<0||i>=Milestones.QUESTS.size())return false;
+        var q=Milestones.QUESTS.get(i);
+        if(totalEnergy(id)<q.fe()||license(id)<q.license()||balance(id)>Long.MAX_VALUE-q.reward())return false;
+        credit(id,q.reward());quests.putInt(key(id),i+1);setDirty();return true;
+    }
+    public boolean claimKit(UUID id){
+        if(kits.getBoolean(key(id)))return false;
+        kits.putBoolean(key(id),true);setDirty();return true;
+    }
     private CompoundTag islands=new CompoundTag();
     private int nextIsland=0;
     private boolean skyblockEnabled=false;
@@ -111,14 +123,14 @@ public final class WorldEconomy extends SavedData {
         data.mode = Mode.valueOf(tag.getString("mode"));
         data.balances = tag.getCompound("balances").copy();
         data.energy=tag.getCompound("energy").copy(); data.tiers=tag.getCompound("tiers").copy(); data.statistics=tag.getCompound("statistics").copy();
-        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
+        data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         tag.putString("mode", mode.name());
         tag.put("balances", balances.copy());
         tag.put("energy",energy.copy()); tag.put("tiers",tiers.copy()); tag.put("statistics",statistics.copy());
-        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
+        tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
         return tag;
     }
     public Mode mode() { return mode; }
