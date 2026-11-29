@@ -19,9 +19,10 @@ public final class IndustryEntity extends BlockEntity {
  public int kind(){return getBlockState().is(IndustryRegistry.GRID.get())?0:getBlockState().is(IndustryRegistry.IMPORT.get())?1:2;}
  public static final java.util.List<String> IMPORTS=java.util.List.of("minecraft:raw_iron","minecraft:raw_copper","minecraft:raw_gold","minecraft:coal");
  public int selection(){return Math.max(0,IMPORTS.indexOf(selected));}
+ public boolean budgetAction(UUID id,int action){if(!permitted(id)||kind()!=1)return false;var d=data();if(action==5)d.cycleReserve(owner);else if(action==6)d.cycleBudget(owner);else return false;return true;}
  public boolean toggle(UUID id){if(!permitted(id))return false;enabled=!enabled;setChanged();return true;}
  public boolean select(UUID id,int n){if(!permitted(id)||kind()!=1||n<0||n>=IMPORTS.size())return false;selected=IMPORTS.get(n);setChanged();return true;}
- public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));default->0;};}
+ public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);default->0;};}
  public IndustryEntity(BlockPos p,BlockState s){super(IndustryRegistry.ENTITY.get(),p,s);}
  public void claim(UUID id){if(owner==null){owner=id;setChanged();}}
  private WorldEconomy data(){
@@ -73,9 +74,9 @@ public final class IndustryEntity extends BlockEntity {
    long price=TradeRules.buy(selected);if(price<=0)return ItemStack.EMPTY;
    var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(selected));
    if(item==net.minecraft.world.item.Items.AIR)return ItemStack.EMPTY;
-   int n=(int)Math.min(Math.min(limit(amount,simulate),new ItemStack(item).getMaxStackSize()),d.balance(owner)/price);
+   int n=d.affordableImport(owner,price,Math.min(limit(amount,simulate),new ItemStack(item).getMaxStackSize()));
    if(n<=0)return ItemStack.EMPTY;
-   if(!simulate){if(!d.debit(owner,price*n))return ItemStack.EMPTY;d.recordImport(owner,n);moved+=n;}
+   if(!simulate){if(!d.payImport(owner,price,n))return ItemStack.EMPTY;moved+=n;}
    return new ItemStack(item,n);
   }
  };
