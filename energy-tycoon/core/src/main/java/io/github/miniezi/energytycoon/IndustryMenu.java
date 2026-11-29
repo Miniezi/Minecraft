@@ -7,7 +7,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 public final class IndustryMenu extends AbstractContainerMenu {
- private final int[] words=new int[24];
+ private final int[] words=new int[40];
  private final BlockPos pos;
  private final IndustryEntity entity;
  public IndustryMenu(int id,Inventory inv){this(id,inv,null,null);}
@@ -26,7 +26,7 @@ public final class IndustryMenu extends AbstractContainerMenu {
  @Override public ItemStack quickMoveStack(Player p,int slot){return ItemStack.EMPTY;}
  @Override public boolean clickMenuButton(Player p,int action){
   if(!(p instanceof ServerPlayer)||!stillValid(p))return false;
-  boolean ok=action==0?entity.toggle(p.getUUID()):entity.select(p.getUUID(),action-1);
+  boolean ok=action==0?entity.toggle(p.getUUID()):action>=5?entity.budgetAction(p.getUUID(),action):entity.select(p.getUUID(),action-1);
   broadcastChanges();return ok;
  }
 }
