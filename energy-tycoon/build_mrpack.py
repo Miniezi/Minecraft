@@ -1,5 +1,5 @@
 """Resolve Modrinth dependencies and build a Prism-compatible mrpack."""
-import json, hashlib, pathlib, urllib.request, urllib.parse, zipfile
+import json, hashlib, pathlib, urllib.request, urllib.parse, urllib.error, zipfile
 ROOT=pathlib.Path(__file__).resolve().parent
 MC="1.21.1"
 LOADER="neoforge"
@@ -8,7 +8,10 @@ def api(path, **query):
     url="https://api.modrinth.com/v2/"+path
     if query: url+="?"+urllib.parse.urlencode(query)
     req=urllib.request.Request(url,headers={"User-Agent":"Miniezi/EnergyTycoon (github.com/Miniezi/Minecraft)"})
-    with urllib.request.urlopen(req,timeout=60) as r: return json.load(r)
+    try:
+        with urllib.request.urlopen(req,timeout=60) as r: return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Modrinth {e.code}: {url}") from e
 cfg=json.loads((ROOT/"pack-settings.json").read_text(encoding="utf-8"))
 files={}
 chosen={}
@@ -16,6 +19,7 @@ visiting=set()
 def resolve(project, client=False, pin=None, shader=False):
     p=api("project/"+project)
     key=p["id"]
+    client=client or p.get("server_side")=="unsupported"
     if p["slug"] in cfg["excluded"]: raise RuntimeError("Excluded dependency: "+p["slug"])
     if key in chosen:
         if pin and chosen[key]!=pin: raise RuntimeError("Version conflict: "+p["slug"])
@@ -28,7 +32,6 @@ def resolve(project, client=False, pin=None, shader=False):
     if not versions: raise RuntimeError("No compatible version: "+p["slug"])
     v=next((v for v in versions if v["version_type"]=="release"),versions[0])
     f=next((f for f in v["files"] if f["primary"]),v["files"][0])
-    if not client and p.get("server_side")=="unsupported": raise RuntimeError("Client-only project in shared list: "+p["slug"])
     chosen[key]=v["id"]
     files[key]={"path":("shaderpacks/" if shader else "mods/")+f["filename"],"hashes":{k:f["hashes"][k] for k in ("sha1","sha512")},"downloads":[f["url"]],"fileSize":f["size"],"env":{"client":"required","server":"unsupported" if client else "required"}}
     for d in v["dependencies"]:
