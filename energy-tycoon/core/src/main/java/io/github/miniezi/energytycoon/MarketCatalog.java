@@ -14,14 +14,17 @@ public final class MarketCatalog {
     private static final Set<String> VANILLA = Set.of("stone","cobblestone","glass","bricks","dirt","sand","gravel","oak_planks","spruce_planks","stone_bricks");
     public static List<Offer> offers() {
         var result = new ArrayList<Offer>();
-        RAW.forEach((id, price) -> add(result,id,price));
+        for(var e:RAW.entrySet())add(result,e.getKey(),e.getValue());
+        for(var e:Equipment.CATALOG)add(result,e.id(),e.price());
         for (var id : BuiltInRegistries.BLOCK.keySet()) {
             String path = id.getPath();
             boolean vanilla = id.getNamespace().equals("minecraft") && (VANILLA.contains(path) || path.endsWith("_concrete") || path.endsWith("_terracotta") || path.endsWith("_stained_glass"));
             boolean decor = DECOR.contains(id.getNamespace()) && !path.contains("creative") && !path.contains("debug");
             if (vanilla || decor) add(result,id.toString(),vanilla?4:8);
         }
-        result.sort(Comparator.comparing(Offer::id));
+        var unique=new TreeMap<String,Offer>();
+        for(var offer:result)unique.putIfAbsent(offer.id(),offer);
+        result=new ArrayList<>(unique.values());
         return List.copyOf(result);
     }
     private static void add(List<Offer> result,String id,long price) {
