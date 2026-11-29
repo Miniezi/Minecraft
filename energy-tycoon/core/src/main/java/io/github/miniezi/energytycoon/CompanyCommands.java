@@ -32,6 +32,18 @@ public final class CompanyCommands {
     var p=c.getSource().getPlayerOrException();var target=EntityArgument.getPlayer(c,"player");var d=WorldEconomy.get(p.server);
     return d.accept(target.getUUID(),p.getUUID(),p.server.overworld().getGameTime())?1:0;
    })))
+   .then(Commands.literal("access").then(Commands.argument("player",EntityArgument.player()).then(Commands.argument("allow",com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c->{
+    var p=c.getSource().getPlayerOrException();var q=EntityArgument.getPlayer(c,"player");
+    return WorldEconomy.get(p.server).grant(p.getUUID(),q.getUUID(),com.mojang.brigadier.arguments.BoolArgumentType.getBool(c,"allow"))?1:0;
+   }))))
+   .then(Commands.literal("visit").then(Commands.argument("player",EntityArgument.player()).executes(c->{
+    var p=c.getSource().getPlayerOrException();var q=EntityArgument.getPlayer(c,"player");var d=WorldEconomy.get(p.server);
+    if(!d.mayVisit(q.getUUID(),p.getUUID())||d.island(q.getUUID())<0)return 0;
+    var center=IslandLayout.center(d.island(q.getUUID()));
+    var level=p.server.overworld();var floor=new net.minecraft.core.BlockPos(center.x(),IslandLayout.Y,center.z());
+    if(!level.getBlockState(floor).isFaceSturdy(level,floor,net.minecraft.core.Direction.UP)||!level.getBlockState(floor.above()).isAir()||!level.getBlockState(floor.above(2)).isAir())return 0;
+    p.teleportTo(level,center.x()+0.5,IslandLayout.Y+1,center.z()+0.5,p.getYRot(),p.getXRot());return 1;
+   })))
    .then(Commands.literal("revoke").then(Commands.argument("player",EntityArgument.player()).executes(c->{
     var p=c.getSource().getPlayerOrException();return WorldEconomy.get(p.server).revoke(p.getUUID(),EntityArgument.getPlayer(c,"player").getUUID())?1:0;
    })));
