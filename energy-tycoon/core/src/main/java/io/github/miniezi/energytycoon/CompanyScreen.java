@@ -7,13 +7,16 @@ import net.minecraft.world.entity.player.Inventory;
 public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  private int tab=0;
  private int plan=0;
+ private Button supplyClaim;
  private final java.util.List<Button> actions=new java.util.ArrayList<>();
  public CompanyScreen(CompanyMenu m,Inventory i,Component t){super(m,i,t);imageWidth=300;imageHeight=244;}
  @Override protected void init(){
   super.init();actions.clear();
-  addRenderableWidget(Button.builder(Component.literal("Главная / История / Гид"),b->{tab=(tab+1)%3;for(var a:actions)a.visible=tab==0;}).bounds(leftPos+164,topPos+4,124,18).build());
+  addRenderableWidget(Button.builder(Component.literal("Разделы >"),b->{tab=(tab+1)%4;for(var a:actions)a.visible=tab==0;supplyClaim.visible=tab==3;}).bounds(leftPos+164,topPos+4,124,18).build());
   String[] labels={"Лицензия","Улучшить сеть","Контракт","Взять кредит","Погасить долг","Награда квеста"};
   for(int i=0;i<labels.length;i++){final int a=i;actions.add(addRenderableWidget(Button.builder(Component.literal(labels[i]),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,a);}).bounds(leftPos+12+(i%2)*138,topPos+166+(i/2)*24,132,20).build()));actions.get(i).visible=tab==0;}
+  supplyClaim=addRenderableWidget(Button.builder(Component.literal("Получить премию за поставку"),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,6);}).bounds(leftPos+12,topPos+200,276,22).build());
+  supplyClaim.visible=tab==3;
  }
  @Override public boolean keyPressed(int key,int scan,int mods){
   if(tab==2&&(key==262||key==263)){plan=Math.floorMod(plan+(key==262?1:-1),PowerGuide.PLANS.size());return true;}
@@ -22,6 +25,24 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff20252b);}
  @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY){
   g.drawString(font,title,12,8,0xffffff);
+  if(tab==3){
+   g.drawString(font,"Промышленные поставки",12,31,0xffe6be75);
+   g.drawString(font,"Всего экспорт: "+menu.value(41)+" шт.",12,49,0xffffff);
+   g.drawString(font,"Всего импорт: "+menu.value(42)+" шт.",12,64,0xffffff);
+   int index=(int)menu.value(39);
+   if(index>=SupplyContracts.ORDERS.size()){g.drawString(font,"Все контракты выполнены",12,90,0xff75b68b);return;}
+   var order=SupplyContracts.ORDERS.get(Math.max(0,index));
+   g.drawString(font,order.name(),12,87,0xffe6be75);
+   var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(order.item()));
+   g.drawString(font,item.getDescription(),12,104,0xffffff);
+   g.drawString(font,menu.value(40)+" / "+order.count()+" шт.",12,122,0xffffff);
+   g.fill(12,138,288,148,0xff343b43);
+   int bar=(int)(276.0*Math.min(order.count(),menu.value(40))/order.count());
+   if(bar>0)g.fill(12,138,12+bar,148,0xff75b68b);
+   g.drawString(font,"Премия: "+order.bonus()+" монет",12,160,0xffe6be75);
+   g.drawString(font,"Лицензия: "+(order.license()+1),12,175,menu.value(3)>=order.license()?0xff75b68b:0xffc97e78);
+   return;
+  }
   if(tab==2){
    var p=PowerGuide.PLANS.get(plan);
    g.drawString(font,p.title(),12,31,0xffe6be75);
