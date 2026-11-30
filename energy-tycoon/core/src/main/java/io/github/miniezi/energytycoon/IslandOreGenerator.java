@@ -12,19 +12,23 @@ public final class IslandOreGenerator {
   if(!d.skyblockEnabled()||i<0||p.level()!=p.server.overworld())return null;
   return StarterIsland.at(IslandLayout.center(i),4,1,1);
  }
- public static BlockState roll(int n){
-  if(n<690)return Blocks.COBBLESTONE.defaultBlockState();
-  if(n<800)return Blocks.COAL_ORE.defaultBlockState();
-  if(n<850)return Blocks.IRON_ORE.defaultBlockState();
-  if(n<940)return Blocks.COPPER_ORE.defaultBlockState();
-  if(n<955)return Blocks.GOLD_ORE.defaultBlockState();
-  return Blocks.REDSTONE_ORE.defaultBlockState();
+ public static BlockState roll(int n){return roll(1,n);}
+ public static BlockState roll(int level,int n){
+  return switch(OreProgression.ore(level,n)){
+   case 1->Blocks.COAL_ORE.defaultBlockState();case 2->Blocks.COPPER_ORE.defaultBlockState();
+   case 3->Blocks.IRON_ORE.defaultBlockState();case 4->Blocks.REDSTONE_ORE.defaultBlockState();
+   case 5->Blocks.GOLD_ORE.defaultBlockState();case 6->Blocks.LAPIS_ORE.defaultBlockState();
+   case 7->Blocks.NETHER_QUARTZ_ORE.defaultBlockState();case 8->Blocks.DIAMOND_ORE.defaultBlockState();
+   case 9->Blocks.EMERALD_ORE.defaultBlockState();default->Blocks.COBBLESTONE.defaultBlockState();
+  };
  }
  public static void tick(PlayerTickEvent.Post e){
-  if(!(e.getEntity() instanceof ServerPlayer p)||p.tickCount%20!=0)return;
+  if(!(e.getEntity() instanceof ServerPlayer p))return;
+  int tier=WorldEconomy.get(p.server).oreLevel(p.getUUID());
+  if(p.server.overworld().getGameTime()%OreProgression.INTERVAL[tier-1]!=0)return;
   var pos=point(p);if(pos==null||p.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>4096)return;
   var l=p.server.overworld();
-  if(l.getBlockState(pos.below()).is(Blocks.BEDROCK)&&l.getBlockState(pos).isAir())l.setBlockAndUpdate(pos,roll(l.random.nextInt(1000)));
+  if(l.getBlockState(pos.below()).is(Blocks.BEDROCK)&&l.getBlockState(pos).isAir())l.setBlockAndUpdate(pos,roll(tier,l.random.nextInt(1000)));
  }
  public static void protect(BlockEvent.BreakEvent e){
   if(!(e.getPlayer() instanceof ServerPlayer p))return;
