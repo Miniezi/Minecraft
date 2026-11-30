@@ -8,7 +8,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 public final class ExchangeLots {
  public static final int CAPACITY=64, PER_SELLER=8;
- private ExchangeLots(){}
  public record Lot(long serial,UUID seller,String item,int count,long price){}
  private final CompoundTag rows;
  public ExchangeLots(CompoundTag rows){this.rows=rows;}
