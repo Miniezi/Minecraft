@@ -70,7 +70,7 @@ public final class IndustryEntity extends BlockEntity {
    for(var p:FluidTrade.PRODUCTS)if(resource.getFluid()==fluid(p)&&p.sell()>0){
     int n=FluidTrade.units(resource.getAmount(),remainingFluid());long cost=(long)n*MarketEvents.quote(p.id(),p.sell(),d.day());
     if(n==0||d.balance(owner)>Long.MAX_VALUE-cost)return 0;
-    if(action.execute()){d.credit(owner,cost);fluidMoved+=n*FluidTrade.UNIT;}
+    if(action.execute()){d.credit(owner,cost);d.recordRush(owner,p.id(),n,true);fluidMoved+=n*FluidTrade.UNIT;}
     return n*FluidTrade.UNIT;
    }return 0;
   }
