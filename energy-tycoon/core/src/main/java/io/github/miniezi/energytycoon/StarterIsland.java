@@ -24,7 +24,7 @@ public final class StarterIsland {
   }
   for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)set(l,c,x,0,z,Blocks.COBBLESTONE.defaultBlockState());
   for(int y=1;y<=4;y++)set(l,c,-3,y,-2,Blocks.OAK_LOG.defaultBlockState());
-  var leaf=Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
+  var leaf=Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE,1);
   for(int y=3;y<=5;y++)for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++){
    if(Math.abs(x)+Math.abs(z)>3||y==5&&Math.abs(x)+Math.abs(z)>1)continue;
    if(l.getBlockState(at(c,-3+x,y,-2+z)).isAir())set(l,c,-3+x,y,-2+z,leaf);
@@ -36,6 +36,8 @@ public final class StarterIsland {
   set(l,c,2,1,3,Blocks.TORCH.defaultBlockState());
   set(l,c,-4,1,1,Blocks.OAK_SAPLING.defaultBlockState());
   set(l,c,4,0,1,Blocks.BEDROCK.defaultBlockState());
+  set(l,c,4,0,2,Blocks.COBBLESTONE.defaultBlockState());
+  set(l,c,5,0,1,Blocks.COBBLESTONE.defaultBlockState());
   set(l,c,4,1,1,Blocks.COBBLESTONE.defaultBlockState());
  }
 }
