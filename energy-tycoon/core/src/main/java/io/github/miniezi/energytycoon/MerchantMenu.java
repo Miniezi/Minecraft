@@ -21,7 +21,7 @@ public final class MerchantMenu extends AbstractContainerMenu {
    public int get(){if(!(inv.player instanceof ServerPlayer sp))return words[i];var d=WorldEconomy.get(sp.server);
     if(i==0)return type;if(i>=1&&i<=4)return (int)(cycle>>>(16*(i-1)))&65535;
     if(i>=5&&i<=8)return d.merchantRemaining(sp.getUUID(),type,i-5,cycle);
-    if(i==9)return d.license(sp.getUUID());if(i==10)return MerchantCatalog.cycle(d.day())==cycle?1:0;if(i==11)return (int)(3-d.day()%3);if(i==12)return d.merchantOrderDone(sp.getUUID(),type,cycle)?1:0;if(i==13)return requestCount(sp);return 0;
+    if(i==9)return d.license(sp.getUUID());if(i==10)return MerchantCatalog.cycle(d.day())==cycle?1:0;if(i==11)return (int)(3-d.day()%3);if(i==12)return d.merchantOrderDone(sp.getUUID(),type,cycle)?1:0;if(i==13)return requestCount(sp);if(i==14)return d.merchantReputation(sp.getUUID(),type);return 0;
    }
    public void set(int v){words[i]=v&65535;}
   });}
@@ -33,6 +33,7 @@ public final class MerchantMenu extends AbstractContainerMenu {
  public boolean current(){return words[10]!=0;}
  public int days(){return words[11];}
  public boolean orderDone(){return words[12]!=0;}
+ public int reputation(){return words[14];}
  public int orderCount(){return words[13];}
  private int requestCount(ServerPlayer sp){
   var r=MerchantCatalog.request(type,cycle);var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(r.id()));
