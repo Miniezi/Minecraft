@@ -12,7 +12,7 @@ public final class CompanyMenu extends AbstractContainerMenu {
  public static final int MAX_PARTNERS=32;
  public static final int PARTNER_WORDS=5;
  public static final int ORE=PARTNERS+1+MAX_PARTNERS*PARTNER_WORDS;
- private final int[] words=new int[4*(ORE+23)];
+ private final int[] words=new int[4*(ORE+20)];
  private final java.util.List<java.util.UUID> peers=new java.util.ArrayList<>();
  private long peerRefresh=Long.MIN_VALUE;
  private void refreshPeers(ServerPlayer sp){
@@ -94,9 +94,6 @@ public final class CompanyMenu extends AbstractContainerMenu {
   if(index==ORE+17)return d.megaItems(u);
   if(index==ORE+18)return d.megaChemical(u);
   if(index==ORE+19)return d.technologyMask(u);
-  if(index==ORE+20)return d.insurancePlan(u)+1;
-  if(index==ORE+21)return d.insuranceEnd(u);
-  if(index==ORE+22)return d.insurancePaid(u);
   if(index>=PARTNERS)return peerMetric(sp,d,index);
   if(index==BANK)return Progression.loanLimit(d.license(u));
   if(index==BANK+1)return d.recentPower(u,sp.server.overworld().getGameTime());
@@ -109,7 +106,7 @@ public final class CompanyMenu extends AbstractContainerMenu {
  @Override public boolean clickMenuButton(Player p,int action){
   if(!(p instanceof ServerPlayer sp)||!stillValid(p))return false;
   var d=WorldEconomy.get(sp.server);var u=sp.getUUID();
-  boolean ok=action>=32?peerAction(sp,d,action):switch(action){case 0->d.unlock(u);case 1->d.upgrade(u);case 2->d.claimContract(u);case 3->d.borrow(u,Progression.loanLimit(d.license(u)));case 4->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),d.debt(u)));case 5->d.claimQuest(u);case 6->d.claimSupply(u);case 7->d.borrow(u,Math.max(1,Progression.loanLimit(d.license(u))/4));case 8->d.borrow(u,Math.max(1,Progression.loanLimit(d.license(u))/2));case 9->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),Math.min(d.debt(u),100)));case 11->d.upgradeOre(u);case 12->d.researchUpgrade(u,0);case 13->d.researchUpgrade(u,1);case 14->d.expandLand(u);case 15->d.acceptRush(u);case 16->d.claimRush(u);case 17->d.clearRush(u);case 18->d.megaStart(u);case 19->d.megaClaim(u);case 20,21,22->d.insure(u,action-20);case 10->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),Math.min(d.debt(u),1000)));default->false;};
+  boolean ok=action>=32?peerAction(sp,d,action):switch(action){case 0->d.unlock(u);case 1->d.upgrade(u);case 2->d.claimContract(u);case 3->d.borrow(u,Progression.loanLimit(d.license(u)));case 4->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),d.debt(u)));case 5->d.claimQuest(u);case 6->d.claimSupply(u);case 7->d.borrow(u,Math.max(1,Progression.loanLimit(d.license(u))/4));case 8->d.borrow(u,Math.max(1,Progression.loanLimit(d.license(u))/2));case 9->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),Math.min(d.debt(u),100)));case 11->d.upgradeOre(u);case 12->d.researchUpgrade(u,0);case 13->d.researchUpgrade(u,1);case 14->d.expandLand(u);case 15->d.acceptRush(u);case 16->d.claimRush(u);case 17->d.clearRush(u);case 18->d.megaStart(u);case 19->d.megaClaim(u);case 10->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),Math.min(d.debt(u),1000)));default->false;};
   sp.sendSystemMessage(Component.literal(ok?"Операция выполнена.":"Условия не выполнены."));
   broadcastChanges();return ok;
  }
