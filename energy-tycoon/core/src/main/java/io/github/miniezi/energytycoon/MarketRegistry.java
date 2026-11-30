@@ -24,5 +24,8 @@ public final class MarketRegistry {
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> RESEARCH_ITEM=ITEMS.registerSimpleBlockItem("research_center",RESEARCH);
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>,MenuType<ResearchMenu>> RESEARCH_MENU=MENUS.register("research",()->new MenuType<>(ResearchMenu::new,FeatureFlags.DEFAULT_FLAGS));
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>,MenuType<IslandStyleMenu>> ISLAND_STYLE=MENUS.register("island_style",()->new MenuType<>(IslandStyleMenu::new,FeatureFlags.DEFAULT_FLAGS));
+    public static final net.neoforged.neoforge.registries.DeferredBlock<ExchangeBlock> EXCHANGE=BLOCKS.register("exchange_terminal",()->new ExchangeBlock(BlockBehaviour.Properties.of().strength(3)));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> EXCHANGE_ITEM=ITEMS.registerSimpleBlockItem("exchange_terminal",EXCHANGE);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>,MenuType<ExchangeMenu>> EXCHANGE_MENU=MENUS.register("exchange",()->new MenuType<>(ExchangeMenu::new,FeatureFlags.DEFAULT_FLAGS));
     public static void register(IEventBus bus) { BLOCKS.register(bus); ITEMS.register(bus); MENUS.register(bus); }
 }
