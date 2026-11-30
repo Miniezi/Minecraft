@@ -118,7 +118,7 @@ public final class IndustryEntity extends BlockEntity {
    check(slot);var d=data();if(d==null||!enabled||!isItemValid(slot,stack)||d.license(owner)<TradeRules.exportLicense(id(stack)))return stack;
    int n=limit(stack.getCount(),simulate);long day=((ServerLevel)level).getServer().overworld().getGameTime()/24000;long price=d.quoteExport(id(stack),TradeRules.sell(id(stack)),day);
    if(n==0||d.balance(owner)>Long.MAX_VALUE-price*n)return stack;
-   if(!simulate){d.credit(owner,price*n);d.recordExport(id(stack),n,day);d.recordSupply(owner,id(stack),n);d.insureExport(owner,id(stack),n,TradeRules.sell(id(stack)));moved+=n;}
+   if(!simulate){d.credit(owner,price*n);d.recordExport(id(stack),n,day);d.recordSupply(owner,id(stack),n);moved+=n;}
    return stack.copyWithCount(stack.getCount()-n);
   }
   public ItemStack extractItem(int slot,int amount,boolean simulate){
