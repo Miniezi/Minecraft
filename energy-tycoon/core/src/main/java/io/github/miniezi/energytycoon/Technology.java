@@ -26,7 +26,7 @@ public final class Technology {
   if(mod.equals("bigreactors")||mod.equals("extremereactors"))return p.contains("turbine")?4:6;
   if(mod.equals("energy_tycoon")&&p.startsWith("chemical_"))return 2;
   if(mod.equals("functionalstorage"))return 9;
-  if(mod.equals("ae2"))return p.contains("quartz")||p.equals("certus_quartz_crystal")||p.equals("certus_quartz_dust")?-1:8;
+  if(mod.equals("ae2"))return p.equals("certus_quartz_crystal")||p.equals("certus_quartz_dust")||p.equals("charged_certus_quartz_crystal")||p.equals("fluix_crystal")||p.equals("fluix_dust")?-1:8;
   if(mod.equals("mekanismgenerators")){
    if(p.contains("fusion")||p.contains("laser_focus")||p.contains("tritium")||p.contains("dt_fuel")||p.contains("deuterium"))return 7;
    if(p.contains("fission")||p.contains("fuel_assembly")||p.contains("control_rod")||p.contains("reactor_glass")||p.contains("safety_valve"))return 6;
@@ -35,8 +35,8 @@ public final class Technology {
    if(p.contains("solar")||p.contains("wind_generator"))return 0;
   }
   if(mod.equals("mekanism")){
-   if(p.contains("laser")||p.contains("solar_neutron_activator"))return 7;
-   if(p.contains("isotopic_centrifuge")||p.equals("heavy_water")||p.contains("radioactive")||p.contains("fissile")||p.contains("nuclear_waste")||p.contains("fuel_reprocessor"))return 6;
+   if(p.contains("laser"))return 7;
+   if(p.contains("solar_neutron_activator")||p.contains("isotopic_centrifuge")||p.equals("heavy_water")||p.contains("radioactive")||p.contains("fissile")||p.contains("nuclear_waste")||p.contains("fuel_reprocessor"))return 6;
    if(p.contains("boiler")||p.contains("superheating")||p.contains("pressure_disperser"))return 4;
    if(p.contains("purification")||p.contains("chemical_injection")||p.contains("chemical_dissolution")||p.contains("chemical_washer")||p.contains("chemical_crystallizer")||p.contains("injecting_factory")||p.contains("purifying_factory"))return 5;
    if(p.contains("electrolytic")||p.contains("chemical_infuser")||p.contains("chemical_oxidizer")||p.contains("rotary_condensentrator")||p.contains("pressurized_reaction")||p.contains("thermal_evaporation")||p.contains("chemical_tank")||p.contains("pressurized_tube")||p.equals("brine"))return 2;
