@@ -25,7 +25,7 @@ public final class IndustryEntity extends BlockEntity {
  public boolean budgetAction(UUID id,int action){if(!permitted(id)||(kind()!=1&&kind()!=3))return false;var d=data();if(action==5)d.cycleReserve(owner);else if(action==6)d.cycleBudget(owner);else return false;return true;}
  public boolean toggle(UUID id){if(!permitted(id))return false;enabled=!enabled;setChanged();return true;}
  public boolean select(UUID id,int n){if(!permitted(id)||kind()!=1||n<0||n>=IMPORTS.size())return false;String idName=IMPORTS.get(n);if(data().license(owner)<TradeRules.importLicense(idName)||net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(idName))==net.minecraft.world.item.Items.AIR)return false;selected=idName;setChanged();return true;}
- public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);case 11->fluidSelection;case 12->fluidMoved;case 13->d.researchRate(owner,kind()>=3?1:0);default->0;};}
+ public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);case 11->fluidSelection;case 12->fluidMoved;case 13->d.researchRate(owner,kind()>=3?1:0);case 14->d.day();default->0;};}
  public IndustryEntity(BlockPos p,BlockState s){super(IndustryRegistry.ENTITY.get(),p,s);}
  public void claim(UUID id){if(owner==null){owner=id;setChanged();}}
  private WorldEconomy data(){
@@ -68,7 +68,7 @@ public final class IndustryEntity extends BlockEntity {
   public int fill(net.neoforged.neoforge.fluids.FluidStack resource,FluidAction action){
    var d=data();if(!enabled||d==null||!isFluidValid(0,resource))return 0;
    for(var p:FluidTrade.PRODUCTS)if(resource.getFluid()==fluid(p)&&p.sell()>0){
-    int n=FluidTrade.units(resource.getAmount(),remainingFluid());long cost=(long)n*p.sell();
+    int n=FluidTrade.units(resource.getAmount(),remainingFluid());long cost=(long)n*MarketEvents.quote(p.id(),p.sell(),d.day());
     if(n==0||d.balance(owner)>Long.MAX_VALUE-cost)return 0;
     if(action.execute()){d.credit(owner,cost);fluidMoved+=n*FluidTrade.UNIT;}
     return n*FluidTrade.UNIT;
