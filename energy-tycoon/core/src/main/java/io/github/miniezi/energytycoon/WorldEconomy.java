@@ -56,12 +56,14 @@ public final class WorldEconomy extends SavedData {
     public void cycleBudget(UUID id){importBudget.putInt(key(id),ImportPolicy.cycle(budgetIndex(id),ImportPolicy.BUDGETS.length));setDirty();}
     public long importSpent(UUID id){var row=importLedger.getCompound(key(id));return row.getLong("day")==currentDay?row.getLong("spent"):0;}
     public int affordableImport(UUID id,long price,int count){return ImportPolicy.affordable(balance(id),ImportPolicy.RESERVES[reserveIndex(id)],ImportPolicy.BUDGETS[budgetIndex(id)],importSpent(id),price,count);}
-    public boolean payImport(UUID id,long price,int count){
+    public boolean payImport(UUID id,long price,int count){return payImportCost(id,price,count,true);}
+    public boolean payFluidImport(UUID id,long price,int count){return payImportCost(id,price,count,false);}
+    private boolean payImportCost(UUID id,long price,int count,boolean items){
         if(count<=0||affordableImport(id,price,count)!=count)return false;
         long cost=price*count;
         if(!debit(id,cost))return false;
         var row=new CompoundTag();row.putLong("day",currentDay);row.putLong("spent",FinanceMath.add(importSpent(id),cost));importLedger.put(key(id),row);
-        recordImport(id,count);setDirty();return true;
+        if(items)recordImport(id,count);setDirty();return true;
     }
     private final java.util.Map<String,Long> previousPower=new java.util.HashMap<>();
     private long powerSampleTick=Long.MIN_VALUE;
