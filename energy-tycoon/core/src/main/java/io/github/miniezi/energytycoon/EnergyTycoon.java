@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 @Mod("energy_tycoon")
 public final class EnergyTycoon {
-    public EnergyTycoon(net.neoforged.bus.api.IEventBus modBus) { MarketRegistry.register(modBus); IndustryRegistry.register(modBus); NeoForge.EVENT_BUS.addListener(this::registerCommands); NeoForge.EVENT_BUS.addListener(IslandBootstrap::login); NeoForge.EVENT_BUS.addListener(SkyblockSurvival::tick); NeoForge.EVENT_BUS.addListener(SkyblockSurvival::respawn); NeoForge.EVENT_BUS.addListener(IslandProtection::onBreak); NeoForge.EVENT_BUS.addListener(IslandProtection::onPlace); NeoForge.EVENT_BUS.addListener(IslandProtection::onUse); NeoForge.EVENT_BUS.addListener(IslandProtection::onAttack); }
+    public EnergyTycoon(net.neoforged.bus.api.IEventBus modBus) { MarketRegistry.register(modBus); IndustryRegistry.register(modBus); NeoForge.EVENT_BUS.addListener(this::registerCommands); NeoForge.EVENT_BUS.addListener(IslandBootstrap::login); NeoForge.EVENT_BUS.addListener(SkyblockSurvival::tick); NeoForge.EVENT_BUS.addListener(SkyblockSurvival::respawn); NeoForge.EVENT_BUS.addListener(IslandProtection::onBreak); NeoForge.EVENT_BUS.addListener(IslandProtection::onPlace); NeoForge.EVENT_BUS.addListener(IslandProtection::onUse); NeoForge.EVENT_BUS.addListener(IslandProtection::onAttack); NeoForge.EVENT_BUS.addListener(MerchantNPC::interact); }
     private void registerCommands(RegisterCommandsEvent event) {
         var mode = Commands.literal("mode").requires(s -> s.hasPermission(2));
         for (var option : WorldEconomy.Mode.values()) {
@@ -41,6 +41,12 @@ public final class EnergyTycoon {
                 var sp=c.getSource().getPlayerOrException();
                 if(WorldEconomy.get(sp.server).mode()==WorldEconomy.Mode.UNSET)return 0;
                 sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,p)->new CompanyMenu(id,inv),Component.literal("Управление компанией")));return 1;
+            }))
+            .then(Commands.literal("merchants").requires(s->s.hasPermission(2)).executes(c->{
+                var p=c.getSource().getPlayerOrException();var d=WorldEconomy.get(p.server);
+                if(d.mode()==WorldEconomy.Mode.UNSET||d.island(p.getUUID())<0)return 0;
+                var center=IslandLayout.center(d.island(p.getUUID()));
+                return MerchantNPC.spawn(p.server.overworld(),center.x(),center.z());
             }))
             .then(BusinessCommands.tree())
             .then(CompanyCommands.tree())
