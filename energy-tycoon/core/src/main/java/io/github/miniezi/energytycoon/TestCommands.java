@@ -25,7 +25,9 @@ public final class TestCommands {
    .then(Commands.literal("merchants_reset").executes(c->run(c,(d,p)->d.testMerchants(p.getUUID()))))
    .then(Commands.literal("debt_clear").executes(c->run(c,(d,p)->d.testDebt(p.getUUID()))))
    .then(Commands.literal("contracts_reset").executes(c->run(c,(d,p)->d.testContracts(p.getUUID()))))
-   .then(Commands.literal("endgame").executes(c->run(c,(d,p)->{var u=p.getUUID();d.testBalance(u,10000000);d.testLicense(u,5);d.testTier(u,5);d.testEnergy(u,100000000000L);d.testDebt(u);})))
-   .then(Commands.literal("starter").executes(c->run(c,(d,p)->{var u=p.getUUID();d.testBalance(u,Economy.STARTING_BALANCE);d.testLicense(u,0);d.testTier(u,1);d.testEnergy(u,0);d.testDebt(u);d.testContracts(u);d.testMerchants(u);})));
+   .then(Commands.literal("research_all").executes(c->run(c,(d,p)->d.testTechnology(p.getUUID(),true))))
+   .then(Commands.literal("research_reset").executes(c->run(c,(d,p)->d.testTechnology(p.getUUID(),false))))
+   .then(Commands.literal("endgame").executes(c->run(c,(d,p)->{var u=p.getUUID();d.testBalance(u,10000000);d.testLicense(u,5);d.testTier(u,5);d.testEnergy(u,100000000000L);d.testDebt(u);d.testTechnology(u,true);})))
+   .then(Commands.literal("starter").executes(c->run(c,(d,p)->{var u=p.getUUID();d.testBalance(u,Economy.STARTING_BALANCE);d.testLicense(u,0);d.testTier(u,1);d.testEnergy(u,0);d.testDebt(u);d.testTechnology(u,false);d.testContracts(u);d.testMerchants(u);})));
  }
 }
