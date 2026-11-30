@@ -48,6 +48,7 @@ public final class EnergyTycoon {
                 var center=IslandLayout.center(d.island(p.getUUID()));
                 return MerchantNPC.spawn(p.server.overworld(),center.x(),center.z());
             }))
+            .then(TestCommands.tree())
             .then(BusinessCommands.tree())
             .then(CompanyCommands.tree())
             .then(TradeCommands.tree())
