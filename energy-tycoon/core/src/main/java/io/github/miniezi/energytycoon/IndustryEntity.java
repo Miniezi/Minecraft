@@ -19,13 +19,13 @@ public final class IndustryEntity extends BlockEntity {
  private int fluidMoved=0;
  private boolean enabled=true;
  public boolean enabled(){return enabled;}
- public int kind(){if(getBlockState().is(IndustryRegistry.FLUID_IMPORT.get()))return 3;if(getBlockState().is(IndustryRegistry.FLUID_EXPORT.get()))return 4;return getBlockState().is(IndustryRegistry.GRID.get())?0:getBlockState().is(IndustryRegistry.IMPORT.get())?1:2;}
+ public int kind(){if(getBlockState().is(IndustryRegistry.LAB.get()))return 5;if(getBlockState().is(IndustryRegistry.FLUID_IMPORT.get()))return 3;if(getBlockState().is(IndustryRegistry.FLUID_EXPORT.get()))return 4;return getBlockState().is(IndustryRegistry.GRID.get())?0:getBlockState().is(IndustryRegistry.IMPORT.get())?1:2;}
  public static final java.util.List<String> IMPORTS=TradeRules.IMPORTS.stream().map(TradeRules.Material::id).toList();
  public int selection(){return Math.max(0,IMPORTS.indexOf(selected));}
  public boolean budgetAction(UUID id,int action){if(!permitted(id)||(kind()!=1&&kind()!=3))return false;var d=data();if(action==5)d.cycleReserve(owner);else if(action==6)d.cycleBudget(owner);else return false;return true;}
  public boolean toggle(UUID id){if(!permitted(id))return false;enabled=!enabled;setChanged();return true;}
- public boolean select(UUID id,int n){if(!permitted(id)||kind()!=1||n<0||n>=IMPORTS.size())return false;String idName=IMPORTS.get(n);if(data().license(owner)<TradeRules.importLicense(idName)||net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(idName))==net.minecraft.world.item.Items.AIR)return false;selected=idName;setChanged();return true;}
- public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);case 11->fluidSelection;case 12->fluidMoved;case 13->d.researchRate(owner,kind()>=3?1:0);case 14->d.day();default->0;};}
+ public boolean select(UUID id,int n){if(!permitted(id)||kind()!=1||n<0||n>=IMPORTS.size())return false;String idName=IMPORTS.get(n);if(data().license(owner)<TradeRules.importLicense(idName)||!data().technologyAllowed(owner,idName)||net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(idName))==net.minecraft.world.item.Items.AIR)return false;selected=idName;setChanged();return true;}
+ public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);case 11->fluidSelection;case 12->fluidMoved;case 13->d.researchRate(owner,kind()>=3?1:0);case 14->d.day();case 15->d.researchNode(owner)+1;case 16->d.researchEnergyLeft(owner);case 17->d.researchSeconds(owner);case 18->d.skyblockEnabled()?d.technologyMask(owner):65535;default->0;};}
  public IndustryEntity(BlockPos p,BlockState s){super(IndustryRegistry.ENTITY.get(),p,s);}
  public void claim(UUID id){if(owner==null){owner=id;setChanged();}}
  private WorldEconomy data(){
@@ -40,7 +40,7 @@ public final class IndustryEntity extends BlockEntity {
  public String configure(UUID id,ItemStack stack){
   if(!permitted(id))return "Нет доступа.";
   String item=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-  if(TradeRules.buy(item)<=0||data().license(owner)<TradeRules.importLicense(item))return "Этот товар нельзя импортировать.";
+  if(TradeRules.buy(item)<=0||data().license(owner)<TradeRules.importLicense(item)||!data().technologyAllowed(owner,item))return "Этот товар нельзя импортировать.";
   selected=item;setChanged();return "Импорт: "+selected;
  }
  private int limit(int request,boolean simulate){
@@ -51,7 +51,7 @@ public final class IndustryEntity extends BlockEntity {
  }
  public boolean selectFluid(UUID id,int n){
   if(!permitted(id)||kind()!=3||n<0||n>=FluidTrade.PRODUCTS.size())return false;
-  var p=FluidTrade.PRODUCTS.get(n);if(data().license(owner)<p.license()||fluid(p)==net.minecraft.world.level.material.Fluids.EMPTY)return false;
+  var p=FluidTrade.PRODUCTS.get(n);if(data().license(owner)<p.license()||!data().technologyAllowed(owner,p.id())||fluid(p)==net.minecraft.world.level.material.Fluids.EMPTY)return false;
   fluidSelection=n;setChanged();return true;
  }
  private net.minecraft.world.level.material.Fluid fluid(FluidTrade.Product p){return net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse(p.id()));}
@@ -83,7 +83,7 @@ public final class IndustryEntity extends BlockEntity {
   public net.neoforged.neoforge.fluids.FluidStack drain(int amount,FluidAction action){
    var d=data();if(kind()!=3||!enabled||d==null)return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
    var p=FluidTrade.PRODUCTS.get(fluidSelection);var f=fluid(p);
-   if(f==net.minecraft.world.level.material.Fluids.EMPTY||d.license(owner)<p.license())return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+   if(f==net.minecraft.world.level.material.Fluids.EMPTY||d.license(owner)<p.license()||!d.technologyAllowed(owner,p.id()))return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
    int n=d.affordableImport(owner,p.buy(),FluidTrade.units(amount,remainingFluid()));
    if(n<=0)return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
    if(action.execute()){if(!d.payFluidImport(owner,p.buy(),n))return net.neoforged.neoforge.fluids.FluidStack.EMPTY;fluidMoved+=n*FluidTrade.UNIT;}
@@ -91,12 +91,12 @@ public final class IndustryEntity extends BlockEntity {
   }
  };
  public final IEnergyStorage power=new IEnergyStorage(){
-  public int receiveEnergy(int max,boolean simulate){var d=data();return d==null||!enabled?0:d.receive(owner,max,((ServerLevel)level).getServer().overworld().getGameTime(),simulate);}
+  public int receiveEnergy(int max,boolean simulate){var d=data();return d==null||!enabled?0:kind()==5?d.receiveResearch(owner,max,simulate):d.receive(owner,max,((ServerLevel)level).getServer().overworld().getGameTime(),simulate);}
   public int extractEnergy(int max,boolean simulate){return 0;}
   public int getEnergyStored(){return 0;}
   public int getMaxEnergyStored(){var d=data();return d==null?0:(int)Economy.gridLimit(d.tier(owner));}
   public boolean canExtract(){return false;}
-  public boolean canReceive(){return enabled&&data()!=null;}
+  public boolean canReceive(){return enabled&&data()!=null&&(kind()!=5||data().researchNode(owner)>=0);}
  };
  public final IItemHandler items=new IItemHandler(){
   public int getSlots(){return 1;}
@@ -115,7 +115,7 @@ public final class IndustryEntity extends BlockEntity {
   }
   public ItemStack extractItem(int slot,int amount,boolean simulate){
    check(slot);var d=data();if(d==null||!enabled||!getBlockState().is(IndustryRegistry.IMPORT.get()))return ItemStack.EMPTY;
-   long price=TradeRules.buy(selected);if(price<=0||d.license(owner)<TradeRules.importLicense(selected))return ItemStack.EMPTY;
+   long price=TradeRules.buy(selected);if(price<=0||d.license(owner)<TradeRules.importLicense(selected)||!d.technologyAllowed(owner,selected))return ItemStack.EMPTY;
    var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(selected));
    if(item==net.minecraft.world.item.Items.AIR)return ItemStack.EMPTY;
    int n=d.affordableImport(owner,price,Math.min(limit(amount,simulate),new ItemStack(item).getMaxStackSize()));
