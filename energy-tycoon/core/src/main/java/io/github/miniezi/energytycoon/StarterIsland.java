@@ -12,17 +12,32 @@ public final class StarterIsland {
   for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++)for(int y=-7;y<=8;y++)if(!l.getBlockState(at(c,x,y,z)).isAir())return false;
   return true;
  }
- public static void build(ServerLevel l,IslandLayout.Center c){
+ public static void build(ServerLevel l,IslandLayout.Center c){build(l,c,IslandStyle.CLASSIC);}
+ public static void build(ServerLevel l,IslandLayout.Center c,IslandStyle style){
   for(int y=-6;y<=0;y++){
    int radius=7+y;
    for(int x=-radius;x<=radius;x++)for(int z=-radius;z<=radius;z++){
     if(x*x+z*z>radius*radius+radius)continue;
     int h=Math.floorMod(x*73+z*131+c.x()+c.z(),7);
     var b=y==0?Blocks.GRASS_BLOCK:y>=-2?Blocks.DIRT:h==0?Blocks.COBBLESTONE:h==1?Blocks.ANDESITE:Blocks.STONE;
-    set(l,c,x,y,z,b.defaultBlockState());
+    // Identical resource blocks and volume: styles only permute their positions.
+    if(y==0&&style!=IslandStyle.CLASSIC&&Math.abs(x)>=5&&Math.abs(z)<=2){
+     int sx=z,sz=x;
+     set(l,c,sx,y,sz,b.defaultBlockState());
+    }else set(l,c,x,y,z,b.defaultBlockState());
    }
   }
   for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)set(l,c,x,0,z,Blocks.COBBLESTONE.defaultBlockState());
+  // Surface patterns are cosmetic variations of the same nine cobblestone blocks.
+  if(style!=IslandStyle.CLASSIC){
+   for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)if(x!=0||z!=0)set(l,c,x,0,z,Blocks.GRASS_BLOCK.defaultBlockState());
+   int[][] pattern=switch(style){
+    case INDUSTRIAL->new int[][]{{-2,0},{-1,0},{1,0},{2,0},{0,-2},{0,-1},{0,1},{0,2}};
+    case ROCKY->new int[][]{{-5,-1},{-5,0},{-5,1},{-4,-1},{5,-1},{5,0},{5,1},{4,-1}};
+    default->new int[][]{{-2,-4},{-1,-4},{0,-4},{1,-4},{2,-4},{0,-3},{0,-2},{0,-1}};
+   };
+   for(int[] p:pattern)set(l,c,p[0],0,p[1],Blocks.COBBLESTONE.defaultBlockState());
+  }
   for(int y=1;y<=4;y++)set(l,c,-3,y,-2,Blocks.OAK_LOG.defaultBlockState());
   var leaf=Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE,1);
   for(int y=3;y<=5;y++)for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++){
