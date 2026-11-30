@@ -38,6 +38,7 @@ public final class TradeHub {
    level.setBlockAndUpdate(pos(3,1,0),MarketRegistry.COMPUTER.get().defaultBlockState());
   }
   if(level.getBlockState(pos(0,0,6)).isFaceSturdy(level,pos(0,0,6),Direction.UP)&&level.getBlockState(pos(0,1,6)).isAir())level.setBlockAndUpdate(pos(0,1,6),MarketRegistry.RESEARCH.get().defaultBlockState());
+  if(level.getBlockState(pos(27,0,29)).isFaceSturdy(level,pos(27,0,29),Direction.UP)&&level.getBlockState(pos(27,1,29)).isAir())level.setBlockAndUpdate(pos(27,1,29),MarketRegistry.EXCHANGE.get().defaultBlockState());
   MerchantNPC.spawn(level,X,Z);
   return level.getBlockState(pos(0,0,0)).isFaceSturdy(level,pos(0,0,0),Direction.UP)&&level.getBlockState(pos(0,1,0)).isAir()&&level.getBlockState(pos(0,2,0)).isAir();
  }
