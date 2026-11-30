@@ -17,15 +17,11 @@ public final class IslandBootstrap {
   }
   if(d.nextIslandIndex()>=10000)return false;
   var c=IslandLayout.center(d.nextIslandIndex());
-  for(int x=-5;x<=5;x++)for(int z=-5;z<=5;z++)for(int y=0;y<=3;y++)
-   if(!level.getBlockState(new BlockPos(c.x()+x,IslandLayout.Y+y,c.z()+z)).isAir())return false;
+  if(!StarterIsland.clear(level,c))return false;
   d.reserveIsland(p.getUUID());
-  for(int x=-5;x<=5;x++)for(int z=-5;z<=5;z++)level.setBlockAndUpdate(new BlockPos(c.x()+x,IslandLayout.Y,c.z()+z),Blocks.STONE_BRICKS.defaultBlockState());
-  level.setBlockAndUpdate(new BlockPos(c.x()-3,IslandLayout.Y+1,c.z()),MarketRegistry.BLOCK.get().defaultBlockState());
-  level.setBlockAndUpdate(new BlockPos(c.x()+3,IslandLayout.Y+1,c.z()),IndustryRegistry.GRID.get().defaultBlockState());
-  if(level.getBlockEntity(new BlockPos(c.x()+3,IslandLayout.Y+1,c.z())) instanceof IndustryEntity be)be.claim(p.getUUID());
-  level.setBlockAndUpdate(new BlockPos(c.x(),IslandLayout.Y+1,c.z()-3),MarketRegistry.COMPUTER.get().defaultBlockState());
-  level.setBlockAndUpdate(new BlockPos(c.x(),IslandLayout.Y+1,c.z()+3),Blocks.CRAFTING_TABLE.defaultBlockState());
+  StarterIsland.build(level,c);
+  level.setBlockAndUpdate(StarterIsland.at(c,3,1,3),IndustryRegistry.GRID.get().defaultBlockState());
+  if(level.getBlockEntity(StarterIsland.at(c,3,1,3)) instanceof IndustryEntity be)be.claim(p.getUUID());
   p.teleportTo(level,c.x()+0.5,IslandLayout.Y+1,c.z()+0.5,p.getYRot(),p.getXRot());
   d.balance(p.getUUID());StarterKit.give(p);p.getPersistentData().putBoolean("energy_tycoon_joined",true);
   return true;
