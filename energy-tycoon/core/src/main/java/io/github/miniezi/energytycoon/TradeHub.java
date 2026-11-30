@@ -7,9 +7,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.network.chat.Component;
 public final class TradeHub {
  private TradeHub(){}
- public static final int X=-512,Z=0,Y=IslandLayout.Y;
+ public static final int X=-512,Z=-512,Y=IslandLayout.Y;
  private static BlockPos pos(int x,int y,int z){return new BlockPos(X+x,Y+y,Z+z);}
- public static boolean contains(BlockPos p){return Math.abs((long)p.getX()-X)<=40&&Math.abs((long)p.getZ()-Z)<=40;}
+ public static boolean contains(BlockPos p){return (Math.abs((long)p.getX()-X)<=58&&Math.abs((long)p.getZ()-Z)<=58)||(Math.abs((long)p.getX()+512)<=40&&Math.abs((long)p.getZ())<=40);}
  public static boolean visit(ServerPlayer p){
   var d=WorldEconomy.get(p.server);if(!d.skyblockEnabled()||d.mode()==WorldEconomy.Mode.UNSET)return false;
   var level=p.server.overworld();
@@ -27,24 +27,15 @@ public final class TradeHub {
  }
  private static boolean ensure(ServerLevel level){
   if(!level.getBlockState(pos(0,0,0)).is(Blocks.POLISHED_DEEPSLATE)){
-   for(int x=-32;x<=32;x++)for(int z=-32;z<=32;z++)for(int y=0;y<=9;y++)if(!level.getBlockState(pos(x,y,z)).isAir())return false;
-   for(int x=-32;x<=32;x++)for(int z=-32;z<=32;z++){
-    level.setBlockAndUpdate(pos(x,0,z),(Math.abs(x)<=2||Math.abs(z)<=2?Blocks.POLISHED_DEEPSLATE:Math.floorMod(x+z,8)==0?Blocks.POLISHED_ANDESITE:Blocks.STONE_BRICKS).defaultBlockState());
-    if(Math.abs(x)==32||Math.abs(z)==32)level.setBlockAndUpdate(pos(x,1,z),Blocks.IRON_BARS.defaultBlockState());
+   for(int x=-50;x<=50;x++)for(int z=-50;z<=50;z++)for(int y=0;y<=20;y++)if(!level.getBlockState(pos(x,y,z)).isAir())return false;
+   for(int x=-50;x<=50;x++)for(int z=-50;z<=50;z++){
+    boolean road=Math.abs(x)<=6||Math.abs(z)<=6;
+    level.setBlock(pos(x,0,z),(road?Blocks.POLISHED_DEEPSLATE:Math.floorMod(x+z,8)==0?Blocks.POLISHED_ANDESITE:Blocks.STONE_BRICKS).defaultBlockState(),2);
+    if(Math.abs(x)==50||Math.abs(z)==50)level.setBlock(pos(x,1,z),Blocks.IRON_BARS.defaultBlockState(),2);
    }
+   HubArchitecture.city(level);
    level.setBlockAndUpdate(pos(-3,1,0),MarketRegistry.BLOCK.get().defaultBlockState());
    level.setBlockAndUpdate(pos(3,1,0),MarketRegistry.COMPUTER.get().defaultBlockState());
-   for(int x:new int[]{-7,7})for(int z:new int[]{-7,7})level.setBlockAndUpdate(pos(x,1,z),Blocks.SEA_LANTERN.defaultBlockState());
-   for(int x:new int[]{-18,18})for(int z:new int[]{-18,18}) pavilion(level,x,z);
-   for(int x=-28;x<=28;x+=7)for(int z:new int[]{-29,29}){
-    for(int y=1;y<=4;y++)level.setBlockAndUpdate(pos(x,y,z),Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState());
-    level.setBlockAndUpdate(pos(x,5,z),Blocks.SEA_LANTERN.defaultBlockState());
-   }
-   for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)if(Math.abs(x)==4||Math.abs(z)==4)level.setBlockAndUpdate(pos(x,0,z),Blocks.COPPER_BLOCK.defaultBlockState());
-   level.setBlockAndUpdate(pos(-18,1,-18),MarketRegistry.BLOCK.get().defaultBlockState());
-   level.setBlockAndUpdate(pos(18,1,-18),MarketRegistry.COMPUTER.get().defaultBlockState());
-   level.setBlockAndUpdate(pos(-18,1,18),Blocks.CRAFTING_TABLE.defaultBlockState());
-   level.setBlockAndUpdate(pos(18,1,18),Blocks.SMITHING_TABLE.defaultBlockState());
   }
   if(level.getBlockState(pos(0,0,6)).isFaceSturdy(level,pos(0,0,6),Direction.UP)&&level.getBlockState(pos(0,1,6)).isAir())level.setBlockAndUpdate(pos(0,1,6),MarketRegistry.RESEARCH.get().defaultBlockState());
   MerchantNPC.spawn(level,X,Z);
