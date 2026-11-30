@@ -14,15 +14,18 @@ public final class IndustryEntity extends BlockEntity {
  private String selected="minecraft:raw_iron";
  private long tick=Long.MIN_VALUE;
  private int moved;
+ private int fluidSelection=0;
+ private long fluidTick=Long.MIN_VALUE;
+ private int fluidMoved=0;
  private boolean enabled=true;
  public boolean enabled(){return enabled;}
- public int kind(){return getBlockState().is(IndustryRegistry.GRID.get())?0:getBlockState().is(IndustryRegistry.IMPORT.get())?1:2;}
+ public int kind(){if(getBlockState().is(IndustryRegistry.FLUID_IMPORT.get()))return 3;if(getBlockState().is(IndustryRegistry.FLUID_EXPORT.get()))return 4;return getBlockState().is(IndustryRegistry.GRID.get())?0:getBlockState().is(IndustryRegistry.IMPORT.get())?1:2;}
  public static final java.util.List<String> IMPORTS=TradeRules.IMPORTS.stream().map(TradeRules.Material::id).toList();
  public int selection(){return Math.max(0,IMPORTS.indexOf(selected));}
- public boolean budgetAction(UUID id,int action){if(!permitted(id)||kind()!=1)return false;var d=data();if(action==5)d.cycleReserve(owner);else if(action==6)d.cycleBudget(owner);else return false;return true;}
+ public boolean budgetAction(UUID id,int action){if(!permitted(id)||(kind()!=1&&kind()!=3))return false;var d=data();if(action==5)d.cycleReserve(owner);else if(action==6)d.cycleBudget(owner);else return false;return true;}
  public boolean toggle(UUID id){if(!permitted(id))return false;enabled=!enabled;setChanged();return true;}
  public boolean select(UUID id,int n){if(!permitted(id)||kind()!=1||n<0||n>=IMPORTS.size())return false;String idName=IMPORTS.get(n);if(data().license(owner)<TradeRules.importLicense(idName)||net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(idName))==net.minecraft.world.item.Items.AIR)return false;selected=idName;setChanged();return true;}
- public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);default->0;};}
+ public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);case 11->fluidSelection;case 12->fluidMoved;default->0;};}
  public IndustryEntity(BlockPos p,BlockState s){super(IndustryRegistry.ENTITY.get(),p,s);}
  public void claim(UUID id){if(owner==null){owner=id;setChanged();}}
  private WorldEconomy data(){
@@ -46,6 +49,47 @@ public final class IndustryEntity extends BlockEntity {
   if(now!=tick){tick=now;moved=0;}
   return Math.min(request,Math.max(0,16-moved));
  }
+ public boolean selectFluid(UUID id,int n){
+  if(!permitted(id)||kind()!=3||n<0||n>=FluidTrade.PRODUCTS.size())return false;
+  var p=FluidTrade.PRODUCTS.get(n);if(data().license(owner)<p.license()||fluid(p)==net.minecraft.world.level.material.Fluids.EMPTY)return false;
+  fluidSelection=n;setChanged();return true;
+ }
+ private net.minecraft.world.level.material.Fluid fluid(FluidTrade.Product p){return net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse(p.id()));}
+ private int remainingFluid(){if(level==null)return 0;long now=level.getGameTime();if(now!=fluidTick){fluidTick=now;fluidMoved=0;}return Math.max(0,FluidTrade.RATE-fluidMoved);}
+ public final net.neoforged.neoforge.fluids.capability.IFluidHandler fluids=new net.neoforged.neoforge.fluids.capability.IFluidHandler(){
+  public int getTanks(){return 1;}
+  public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank){return drain(FluidTrade.RATE,FluidAction.SIMULATE);}
+  public int getTankCapacity(int tank){return FluidTrade.RATE;}
+  public boolean isFluidValid(int tank,net.neoforged.neoforge.fluids.FluidStack stack){
+   var d=data();if(kind()!=4||d==null||stack.isEmpty())return false;
+   for(var p:FluidTrade.PRODUCTS)if(p.sell()>0&&d.license(owner)>=p.license()&&stack.getFluid()==fluid(p))return net.neoforged.neoforge.fluids.FluidStack.isSameFluidSameComponents(stack,new net.neoforged.neoforge.fluids.FluidStack(fluid(p),1));
+   return false;
+  }
+  public int fill(net.neoforged.neoforge.fluids.FluidStack resource,FluidAction action){
+   var d=data();if(!enabled||d==null||!isFluidValid(0,resource))return 0;
+   for(var p:FluidTrade.PRODUCTS)if(resource.getFluid()==fluid(p)&&p.sell()>0){
+    int n=FluidTrade.units(resource.getAmount(),remainingFluid());long cost=(long)n*p.sell();
+    if(n==0||d.balance(owner)>Long.MAX_VALUE-cost)return 0;
+    if(action.execute()){d.credit(owner,cost);fluidMoved+=n*FluidTrade.UNIT;}
+    return n*FluidTrade.UNIT;
+   }return 0;
+  }
+  public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource,FluidAction action){
+   if(resource.isEmpty())return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+   var p=FluidTrade.PRODUCTS.get(fluidSelection);
+   if(!net.neoforged.neoforge.fluids.FluidStack.isSameFluidSameComponents(resource,new net.neoforged.neoforge.fluids.FluidStack(fluid(p),1)))return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+   return drain(resource.getAmount(),action);
+  }
+  public net.neoforged.neoforge.fluids.FluidStack drain(int amount,FluidAction action){
+   var d=data();if(kind()!=3||!enabled||d==null)return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+   var p=FluidTrade.PRODUCTS.get(fluidSelection);var f=fluid(p);
+   if(f==net.minecraft.world.level.material.Fluids.EMPTY||d.license(owner)<p.license())return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+   int n=d.affordableImport(owner,p.buy(),FluidTrade.units(amount,remainingFluid()));
+   if(n<=0)return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+   if(action.execute()){if(!d.payFluidImport(owner,p.buy(),n))return net.neoforged.neoforge.fluids.FluidStack.EMPTY;fluidMoved+=n*FluidTrade.UNIT;}
+   return new net.neoforged.neoforge.fluids.FluidStack(f,n*FluidTrade.UNIT);
+  }
+ };
  public final IEnergyStorage power=new IEnergyStorage(){
   public int receiveEnergy(int max,boolean simulate){var d=data();return d==null||!enabled?0:d.receive(owner,max,((ServerLevel)level).getServer().overworld().getGameTime(),simulate);}
   public int extractEnergy(int max,boolean simulate){return 0;}
@@ -80,6 +124,6 @@ public final class IndustryEntity extends BlockEntity {
    return new ItemStack(item,n);
   }
  };
- @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider p){super.saveAdditional(t,p);if(owner!=null)t.putUUID("owner",owner);t.putString("selected",selected);t.putBoolean("enabled",enabled);}
- @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider p){super.loadAdditional(t,p);owner=t.hasUUID("owner")?t.getUUID("owner"):null;if(t.contains("selected"))selected=t.getString("selected");enabled=!t.contains("enabled")||t.getBoolean("enabled");}
+ @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider p){super.saveAdditional(t,p);if(owner!=null)t.putUUID("owner",owner);t.putString("selected",selected);t.putBoolean("enabled",enabled);t.putInt("fluidSelection",fluidSelection);}
+ @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider p){super.loadAdditional(t,p);owner=t.hasUUID("owner")?t.getUUID("owner"):null;if(t.contains("selected"))selected=t.getString("selected");enabled=!t.contains("enabled")||t.getBoolean("enabled");fluidSelection=Math.max(0,Math.min(FluidTrade.PRODUCTS.size()-1,t.getInt("fluidSelection")));}
 }
