@@ -7,7 +7,7 @@ neoForge {
  runs { client { client() }; server { server(); programArgument '--nogui' } }
  mods { energy_tycoon { sourceSet sourceSets.main } }
 }
-repositories { mavenCentral() }
-dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'; testRuntimeOnly 'org.junit.platform:junit-platform-launcher' }
+repositories { mavenCentral(); maven { url = 'https://modmaven.dev/' } }
+dependencies { compileOnly 'mekanism:Mekanism:1.21.1-10.7.0.55:api';  testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'; testRuntimeOnly 'org.junit.platform:junit-platform-launcher' }
 test { useJUnitPlatform() }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
