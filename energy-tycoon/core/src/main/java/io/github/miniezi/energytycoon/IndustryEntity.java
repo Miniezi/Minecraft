@@ -77,10 +77,9 @@ public final class IndustryEntity extends BlockEntity {
   public int fill(net.neoforged.neoforge.fluids.FluidStack resource,FluidAction action){
    var d=data();if(!enabled||d==null||!isFluidValid(0,resource))return 0;
    for(var p:FluidTrade.PRODUCTS)if(resource.getFluid()==fluid(p)&&p.sell()>0){
-    int n=FluidTrade.units(resource.getAmount(),remainingFluid());long cost=(long)n*MarketEvents.quote(p.id(),p.sell(),d.day());
-    if(n==0||d.balance(owner)>Long.MAX_VALUE-cost)return 0;
-    if(action.execute()){d.credit(owner,cost);d.recordRush(owner,p.id(),n,true);fluidMoved+=n*FluidTrade.UNIT;}
-    return n*FluidTrade.UNIT;
+    int n=d.exportBulk(owner,"fluid",p.id(),MarketEvents.quote(p.id(),p.sell(),d.day()),Math.min(resource.getAmount(),remainingFluid()),!action.execute());
+    if(action.execute())fluidMoved+=n;
+    return n;
    }return 0;
   }
   public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource,FluidAction action){
@@ -93,10 +92,10 @@ public final class IndustryEntity extends BlockEntity {
    var d=data();if(kind()!=3||!enabled||d==null)return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
    var p=FluidTrade.PRODUCTS.get(fluidSelection);var f=fluid(p);
    if(f==net.minecraft.world.level.material.Fluids.EMPTY||d.license(owner)<p.license()||!d.technologyAllowed(owner,p.id()))return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
-   int n=d.affordableImport(owner,p.buy(),FluidTrade.units(amount,remainingFluid()));
+   int n=d.importBulk(owner,"fluid",p.id(),p.buy(),Math.min(amount,remainingFluid()),!action.execute());
    if(n<=0)return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
-   if(action.execute()){if(!d.payFluidImport(owner,p.buy(),n))return net.neoforged.neoforge.fluids.FluidStack.EMPTY;fluidMoved+=n*FluidTrade.UNIT;}
-   return new net.neoforged.neoforge.fluids.FluidStack(f,n*FluidTrade.UNIT);
+   if(action.execute())fluidMoved+=n;
+   return new net.neoforged.neoforge.fluids.FluidStack(f,n);
   }
  };
  public final IEnergyStorage power=new IEnergyStorage(){
