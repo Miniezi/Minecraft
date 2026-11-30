@@ -7,5 +7,6 @@
   "generator.energy_tycoon.skyblock": "Energy Tycoon — Void world",
   "block.energy_tycoon.fluid_import_terminal": "Fluid Import Terminal",
   "block.energy_tycoon.fluid_export_terminal": "Fluid Export Terminal",
-  "block.energy_tycoon.research_center": "Research Center"
+  "block.energy_tycoon.research_center": "Research Center",
+  "block.energy_tycoon.research_power_terminal": "Research Power Terminal"
 }
