@@ -295,6 +295,14 @@ public final class WorldEconomy extends SavedData {
         tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("history",history.copy());tag.put("resourceOffers",resourceOffers.copy());tag.put("merchantPurchases",merchantPurchases.copy());tag.put("supplyIndex",supplyIndex.copy());tag.put("supplyDelivered",supplyDelivered.copy());tag.put("exportedItems",exportedItems.copy());tag.put("importedItems",importedItems.copy());tag.put("importReserve",importReserve.copy());tag.put("importBudget",importBudget.copy());tag.put("importLedger",importLedger.copy());tag.put("access",access.copy());tag.put("orders",orders.copy());tag.put("income",income.copy());tag.put("expenses",expenses.copy());tag.put("names",names.copy());tag.put("partners",partners.copy());tag.put("invitations",invitations.copy());tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
         return tag;
     }
+    // Administrative test helpers: only called from permission-gated commands.
+    public void testBalance(UUID id,long amount){balances.putLong(key(id),Math.max(0,amount));setDirty();}
+    public void testLicense(UUID id,int level){licenses.putInt(key(id),Math.max(0,Math.min(Progression.count()-1,level)));setDirty();}
+    public void testTier(UUID id,int level){tiers.putInt(key(id),Math.max(1,Math.min(5,level)));setDirty();}
+    public void testEnergy(UUID id,long amount){statistics.putLong(key(id),Math.max(0,amount));energy.remove(key(id));setDirty();}
+    public void testMerchants(UUID id){merchantPurchases.remove(key(id));setDirty();}
+    public void testDebt(UUID id){debts.remove(key(id));setDirty();}
+    public void testContracts(UUID id){contracts.remove(key(id));starts.remove(key(id));supplyIndex.remove(key(id));supplyDelivered.remove(key(id));quests.remove(key(id));setDirty();}
     public Mode mode() { return mode; }
     public boolean choose(Mode requested) {
         if (mode != Mode.UNSET || requested == Mode.UNSET) return false;
