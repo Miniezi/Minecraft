@@ -29,7 +29,12 @@ public final class IslandBootstrap {
  public static void login(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e){
   if(!(e.getEntity() instanceof ServerPlayer p))return;
   var d=WorldEconomy.get(p.server);
-  if(!d.skyblockEnabled())return;
+  if(!d.skyblockEnabled()){
+   var generator=p.server.overworld().getChunkSource().getGenerator();
+   if(generator instanceof net.minecraft.world.level.levelgen.FlatLevelSource flat&&flat.settings().getLayers().isEmpty()){
+    d.enableSkyblock();rules(p);
+   }else return;
+  }
   if(d.mode()==WorldEconomy.Mode.UNSET){
    if(p.hasPermissions(2))p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,user)->new SetupMenu(id,inv),Component.literal("ENERGY TYCOON")));
    else p.sendSystemMessage(Component.literal("Ожидается выбор режима администратором."));
