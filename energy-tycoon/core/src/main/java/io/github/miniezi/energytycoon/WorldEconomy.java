@@ -122,6 +122,9 @@ public final class WorldEconomy extends SavedData {
         if(mode!=Mode.FREE_MARKET||from.equals(to)||allied(from,to))return false;
         invitations.putLong(inviteKey(from,to),now+12000);setDirty();return true;
     }
+    public boolean invited(UUID from,UUID to,long now){
+        String k=inviteKey(from,to);return mode==Mode.FREE_MARKET&&invitations.contains(k)&&invitations.getLong(k)>=now;
+    }
     public boolean accept(UUID from,UUID to,long now){
         if(mode!=Mode.FREE_MARKET||from.equals(to))return false;
         String k=inviteKey(from,to);
