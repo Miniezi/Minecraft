@@ -33,6 +33,7 @@ public final class Equipment {
   new Entry("mekanism:advanced_control_circuit",120,2),
   new Entry("mekanism:elite_control_circuit",400,3),
   new Entry("mekanism:ultimate_control_circuit",1400,4),
+  new Entry("minecraft:dirt",2,0),new Entry("minecraft:grass_block",4,0),new Entry("minecraft:bread",3,0),new Entry("minecraft:sand",4,0),new Entry("minecraft:cobblestone",1,0),
   new Entry("minecraft:gold_ingot",32,0),new Entry("minecraft:glass_bottle",4,0),
   new Entry("minecraft:lava_bucket",60,0),new Entry("minecraft:obsidian",15,1),
   new Entry("minecraft:slime_ball",12,0),new Entry("minecraft:string",3,0),
