@@ -19,15 +19,24 @@ public final class IndustryEntity extends BlockEntity {
  private int fluidMoved=0;
  private boolean enabled=true;
  public boolean enabled(){return enabled;}
- public int kind(){if(getBlockState().is(IndustryRegistry.LAB.get()))return 5;if(getBlockState().is(IndustryRegistry.FLUID_IMPORT.get()))return 3;if(getBlockState().is(IndustryRegistry.FLUID_EXPORT.get()))return 4;return getBlockState().is(IndustryRegistry.GRID.get())?0:getBlockState().is(IndustryRegistry.IMPORT.get())?1:2;}
+ public int kind(){if(getBlockState().is(IndustryRegistry.CHEM_IMPORT.get()))return 6;if(getBlockState().is(IndustryRegistry.CHEM_EXPORT.get()))return 7;if(getBlockState().is(IndustryRegistry.LAB.get()))return 5;if(getBlockState().is(IndustryRegistry.FLUID_IMPORT.get()))return 3;if(getBlockState().is(IndustryRegistry.FLUID_EXPORT.get()))return 4;return getBlockState().is(IndustryRegistry.GRID.get())?0:getBlockState().is(IndustryRegistry.IMPORT.get())?1:2;}
  public static final java.util.List<String> IMPORTS=TradeRules.IMPORTS.stream().map(TradeRules.Material::id).toList();
  public int selection(){return Math.max(0,IMPORTS.indexOf(selected));}
- public boolean budgetAction(UUID id,int action){if(!permitted(id)||(kind()!=1&&kind()!=3))return false;var d=data();if(action==5)d.cycleReserve(owner);else if(action==6)d.cycleBudget(owner);else return false;return true;}
+ public boolean budgetAction(UUID id,int action){if(!permitted(id)||(kind()!=1&&kind()!=3&&kind()!=6))return false;var d=data();if(action==5)d.cycleReserve(owner);else if(action==6)d.cycleBudget(owner);else return false;return true;}
  public boolean toggle(UUID id){if(!permitted(id))return false;enabled=!enabled;setChanged();return true;}
  public boolean select(UUID id,int n){if(!permitted(id)||kind()!=1||n<0||n>=IMPORTS.size())return false;String idName=IMPORTS.get(n);if(data().license(owner)<TradeRules.importLicense(idName)||!data().technologyAllowed(owner,idName)||net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(idName))==net.minecraft.world.item.Items.AIR)return false;selected=idName;setChanged();return true;}
- public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);case 11->fluidSelection;case 12->fluidMoved;case 13->d.researchRate(owner,kind()>=3?1:0);case 14->d.day();case 15->d.researchNode(owner)+1;case 16->d.researchEnergyLeft(owner);case 17->d.researchSeconds(owner);case 18->d.skyblockEnabled()?d.technologyMask(owner):65535;default->0;};}
+ public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);case 11->fluidSelection;case 12->fluidMoved;case 13->d.researchRate(owner,kind()>=3?1:0);case 14->d.day();case 15->d.researchNode(owner)+1;case 16->d.researchEnergyLeft(owner);case 17->d.researchSeconds(owner);case 18->d.skyblockEnabled()?d.technologyMask(owner):65535;case 19->chemicalSelection;case 20->chemicalMoved;default->0;};}
  public IndustryEntity(BlockPos p,BlockState s){super(IndustryRegistry.ENTITY.get(),p,s);}
  public void claim(UUID id){if(owner==null){owner=id;setChanged();}}
+ private int chemicalSelection,chemicalMoved;
+ private long chemicalTick=Long.MIN_VALUE;
+ public final ChemicalPort chemicals=new ChemicalPort(this);
+ UUID ownerId(){return owner;}
+ WorldEconomy tradeData(){return data();}
+ int chemicalSelection(){return chemicalSelection;}
+ int chemicalRemaining(){var d=data();if(d==null)return 0;long now=level.getGameTime();if(now!=chemicalTick){chemicalTick=now;chemicalMoved=0;}return Math.max(0,d.researchRate(owner,1)-chemicalMoved);}
+ void chemicalMove(int n){chemicalMoved+=n;}
+ public boolean selectChemical(UUID id,int n){if(!permitted(id)||kind()!=6||n<0||n>=ChemicalTrade.PRODUCTS.size())return false;var d=data();var p=ChemicalTrade.PRODUCTS.get(n);if(!ChemicalTrade.allowed(d.license(owner),d.skyblockEnabled()?d.technologyMask(owner):65535,p)||ChemicalPort.chemical(p)==mekanism.api.MekanismAPI.EMPTY_CHEMICAL)return false;chemicalSelection=n;setChanged();return true;}
  private WorldEconomy data(){
   if(owner==null || isRemoved() || !(level instanceof ServerLevel sl)) return null;
   var d=WorldEconomy.get(sl.getServer()); return d.mode()==WorldEconomy.Mode.UNSET?null:d;
@@ -124,6 +133,6 @@ public final class IndustryEntity extends BlockEntity {
    return new ItemStack(item,n);
   }
  };
- @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider p){super.saveAdditional(t,p);if(owner!=null)t.putUUID("owner",owner);t.putString("selected",selected);t.putBoolean("enabled",enabled);t.putInt("fluidSelection",fluidSelection);}
- @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider p){super.loadAdditional(t,p);owner=t.hasUUID("owner")?t.getUUID("owner"):null;if(t.contains("selected"))selected=t.getString("selected");enabled=!t.contains("enabled")||t.getBoolean("enabled");fluidSelection=Math.max(0,Math.min(FluidTrade.PRODUCTS.size()-1,t.getInt("fluidSelection")));}
+ @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider p){super.saveAdditional(t,p);if(owner!=null)t.putUUID("owner",owner);t.putString("selected",selected);t.putBoolean("enabled",enabled);t.putInt("fluidSelection",fluidSelection);t.putInt("chemicalSelection",chemicalSelection);}
+ @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider p){super.loadAdditional(t,p);owner=t.hasUUID("owner")?t.getUUID("owner"):null;if(t.contains("selected"))selected=t.getString("selected");enabled=!t.contains("enabled")||t.getBoolean("enabled");chemicalSelection=Math.max(0,Math.min(ChemicalTrade.PRODUCTS.size()-1,t.getInt("chemicalSelection")));fluidSelection=Math.max(0,Math.min(FluidTrade.PRODUCTS.size()-1,t.getInt("fluidSelection")));}
 }
