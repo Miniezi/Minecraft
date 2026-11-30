@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"particle":"minecraft:block/iron_block","down":"minecraft:block/polished_deepslate","up":"minecraft:block/sea_lantern","north":"minecraft:block/cyan_terracotta","south":"minecraft:block/cyan_terracotta","east":"minecraft:block/iron_block","west":"minecraft:block/iron_block"}}
