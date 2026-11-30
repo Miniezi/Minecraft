@@ -13,11 +13,11 @@ public final class IslandOreGenerator {
   return StarterIsland.at(IslandLayout.center(i),4,1,1);
  }
  public static BlockState roll(int n){
-  if(n<740)return Blocks.COBBLESTONE.defaultBlockState();
-  if(n<850)return Blocks.COAL_ORE.defaultBlockState();
-  if(n<930)return Blocks.IRON_ORE.defaultBlockState();
-  if(n<980)return Blocks.COPPER_ORE.defaultBlockState();
-  if(n<995)return Blocks.GOLD_ORE.defaultBlockState();
+  if(n<690)return Blocks.COBBLESTONE.defaultBlockState();
+  if(n<800)return Blocks.COAL_ORE.defaultBlockState();
+  if(n<880)return Blocks.IRON_ORE.defaultBlockState();
+  if(n<930)return Blocks.COPPER_ORE.defaultBlockState();
+  if(n<945)return Blocks.GOLD_ORE.defaultBlockState();
   return Blocks.REDSTONE_ORE.defaultBlockState();
  }
  public static void tick(PlayerTickEvent.Post e){
