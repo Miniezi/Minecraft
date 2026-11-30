@@ -34,15 +34,15 @@ public final class Technology {
    if(p.contains("solar")||p.contains("wind_generator"))return 0;
   }
   if(mod.equals("mekanism")){
-   if(p.contains("laser")||p.contains("solar_neutron_activator")||p.contains("isotopic_centrifuge"))return 7;
-   if(p.contains("radioactive")||p.contains("fissile")||p.contains("nuclear_waste")||p.contains("fuel_reprocessor"))return 6;
+   if(p.contains("laser")||p.contains("solar_neutron_activator"))return 7;
+   if(p.contains("isotopic_centrifuge")||p.equals("heavy_water")||p.contains("radioactive")||p.contains("fissile")||p.contains("nuclear_waste")||p.contains("fuel_reprocessor"))return 6;
    if(p.contains("boiler")||p.contains("superheating")||p.contains("pressure_disperser"))return 4;
    if(p.contains("purification")||p.contains("chemical_injection")||p.contains("chemical_dissolution")||p.contains("chemical_washer")||p.contains("chemical_crystallizer")||p.contains("injecting_factory")||p.contains("purifying_factory"))return 5;
    if(p.contains("electrolytic")||p.contains("chemical_infuser")||p.contains("chemical_oxidizer")||p.contains("rotary_condensentrator")||p.contains("pressurized_reaction")||p.contains("thermal_evaporation")||p.contains("chemical_tank")||p.contains("pressurized_tube")||p.equals("brine"))return 2;
    if(p.contains("crusher")||p.contains("enrichment_chamber")||p.contains("energized_smelter")||p.contains("factory"))return 1;
   }
   if(mod.equals("immersiveengineering")){
-   if(p.contains("diesel")||p.contains("fermenter")||p.contains("squeezer")||p.contains("refinery")||p.equals("ethanol")||p.equals("plant_oil"))return 3;
+   if(p.contains("diesel")||p.contains("fermenter")||p.contains("squeezer")||p.contains("refinery")||p.equals("ethanol")||p.equals("plant_oil")||p.equals("biodiesel"))return 3;
    if(p.contains("excavator")||p.contains("crusher")||p.contains("arc_furnace")||p.contains("metal_press"))return 5;
   }
   return -1;
