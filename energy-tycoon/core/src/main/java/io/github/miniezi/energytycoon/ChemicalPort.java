@@ -18,17 +18,18 @@ public final class ChemicalPort implements IChemicalHandler {
  public ChemicalStack insertChemical(int tank,ChemicalStack stack,Action action){
   var d=be.tradeData();if(!be.enabled()||!isValid(tank,stack))return stack;
   for(var p:ChemicalTrade.PRODUCTS)if(stack.is(chemical(p))){
-   int n=ChemicalTrade.units(stack.getAmount(),be.chemicalRemaining());long price=d.quoteExport(p.id(),p.sell(),d.day());long sum=price*n;
-   if(n<=0||d.balance(be.ownerId())>Long.MAX_VALUE-sum)return stack;
-   if(action.execute()){d.credit(be.ownerId(),sum);d.recordExport(p.id(),n,d.day());be.chemicalMove(n*1000);}
-   return stack.copyWithAmount(stack.getAmount()-n*1000L);
+   int amount=(int)Math.min(stack.getAmount(),be.chemicalRemaining());
+   int n=d.exportBulk(be.ownerId(),"chemical",p.id(),d.quoteExport("chemical:"+p.id(),p.sell(),d.day()),amount,!action.execute());
+   if(action.execute())be.chemicalMove(n);
+   return stack.copyWithAmount(stack.getAmount()-n);
   }return stack;
  }
  public ChemicalStack extractChemical(int tank,long amount,Action action){
   var d=be.tradeData();if(tank!=0||d==null||be.kind()!=6||!be.enabled())return ChemicalStack.EMPTY;
   var p=ChemicalTrade.PRODUCTS.get(be.chemicalSelection());if(!allowed(d,p))return ChemicalStack.EMPTY;
-  int n=d.affordableImport(be.ownerId(),p.buy(),ChemicalTrade.units(amount,be.chemicalRemaining()));if(n<=0)return ChemicalStack.EMPTY;
-  if(action.execute()){if(!d.payFluidImport(be.ownerId(),p.buy(),n))return ChemicalStack.EMPTY;be.chemicalMove(n*1000);}
-  return new ChemicalStack(chemical(p),n*1000L);
+  int n=d.importBulk(be.ownerId(),"chemical",p.id(),p.buy(),(int)Math.min(amount,be.chemicalRemaining()),!action.execute());
+  if(n<=0)return ChemicalStack.EMPTY;
+  if(action.execute())be.chemicalMove(n);
+  return new ChemicalStack(chemical(p),n);
  }
 }
