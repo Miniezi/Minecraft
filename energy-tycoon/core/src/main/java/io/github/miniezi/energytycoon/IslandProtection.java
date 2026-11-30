@@ -12,6 +12,7 @@ public final class IslandProtection {
  private static boolean hubProtected(ServerPlayer p,BlockPos pos){return p.level().dimension()==Level.OVERWORLD&&WorldEconomy.get(p.server).skyblockEnabled()&&TradeHub.contains(pos)&&!p.hasPermissions(2);}
  private static boolean allowed(ServerPlayer player,BlockPos pos){
   if(player.level().dimension()!=Level.OVERWORLD||player.hasPermissions(2))return true;
+  if(TradeHub.contains(pos))return true;
   return WorldEconomy.get(player.server).canInteract(player.getUUID(),pos.getX(),pos.getZ());
  }
  public static void onBreak(BlockEvent.BreakEvent e){
@@ -31,6 +32,6 @@ public final class IslandProtection {
   if(e.getEntity() instanceof ServerPlayer p&&(!allowed(p,e.getPos())||(e.getFace()!=null&&!allowed(p,e.getPos().relative(e.getFace())) )))e.setCanceled(true);
  }
  public static void onAttack(AttackEntityEvent e){
-  if(e.getEntity() instanceof ServerPlayer p&&!allowed(p,e.getTarget().blockPosition()))e.setCanceled(true);
+  if(e.getEntity() instanceof ServerPlayer p&&(!allowed(p,e.getTarget().blockPosition())||hubProtected(p,e.getTarget().blockPosition())))e.setCanceled(true);
  }
 }
