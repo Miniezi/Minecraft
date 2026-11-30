@@ -224,7 +224,7 @@ public final class WorldEconomy extends SavedData {
         if(mode==Mode.UNSET)return true;
         int col=Math.floorDiv(x+IslandLayout.SPACING/2,IslandLayout.SPACING);
         int row=Math.floorDiv(z+IslandLayout.SPACING/2,IslandLayout.SPACING);
-        if(col<0||col>=100||row<0||row>=100)return true;
+        if(col<0||col>=100||row<0||row>=100)return !skyblockEnabled;
         int index=row*100+col;
         if(!skyblockEnabled)return true;
         if(index>=nextIsland||island(player)!=index)return false;
