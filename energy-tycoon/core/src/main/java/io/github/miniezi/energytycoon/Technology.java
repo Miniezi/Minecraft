@@ -24,6 +24,7 @@ public final class Technology {
  public static int required(String id){
   int colon=id.indexOf(':');if(colon<0)return -1;String mod=id.substring(0,colon),p=id.substring(colon+1);
   if(mod.equals("bigreactors")||mod.equals("extremereactors"))return p.contains("turbine")?4:6;
+  if(mod.equals("energy_tycoon")&&p.startsWith("chemical_"))return 2;
   if(mod.equals("functionalstorage"))return 9;
   if(mod.equals("ae2"))return p.contains("quartz")||p.equals("certus_quartz_crystal")||p.equals("certus_quartz_dust")?-1:8;
   if(mod.equals("mekanismgenerators")){
