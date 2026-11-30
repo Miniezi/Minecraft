@@ -79,6 +79,8 @@ public final class WorldEconomy extends SavedData {
         if(powerSampleTick!=Long.MIN_VALUE&&now==powerSampleTick+1)previousPower.putAll(used);
         used.clear();powerSampleTick=now;tick=now;
     }
+    private CompoundTag exchangeLots=new CompoundTag();
+    public ExchangeLots exchange(){return new ExchangeLots(exchangeLots);}
     private CompoundTag resourceOffers=new CompoundTag();
     private CompoundTag supplyIndex=new CompoundTag(), supplyDelivered=new CompoundTag(), exportedItems=new CompoundTag(), importedItems=new CompoundTag();
     public int supplyIndex(UUID id){return Math.max(0,Math.min(SupplyContracts.ORDERS.size(),supplyIndex.getInt(key(id))));}
@@ -377,6 +379,7 @@ public final class WorldEconomy extends SavedData {
         data.energy=tag.getCompound("energy").copy(); data.tiers=tag.getCompound("tiers").copy(); data.statistics=tag.getCompound("statistics").copy();
         data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.history=tag.getCompound("history").copy();data.resourceOffers=tag.getCompound("resourceOffers").copy();data.merchantPurchases=tag.getCompound("merchantPurchases").copy();data.supplyIndex=tag.getCompound("supplyIndex").copy();data.supplyDelivered=tag.getCompound("supplyDelivered").copy();data.exportedItems=tag.getCompound("exportedItems").copy();data.importedItems=tag.getCompound("importedItems").copy();data.importReserve=tag.getCompound("importReserve").copy();data.importBudget=tag.getCompound("importBudget").copy();data.importLedger=tag.getCompound("importLedger").copy();data.access=tag.getCompound("access").copy();data.orders=tag.getCompound("orders").copy();data.income=tag.getCompound("income").copy();data.expenses=tag.getCompound("expenses").copy();data.names=tag.getCompound("names").copy();data.partners=tag.getCompound("partners").copy();data.invitations=tag.getCompound("invitations").copy();data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
         data.research=tag.getCompound("research").copy();data.land=tag.getCompound("land").copy();
+        data.exchangeLots=tag.getCompound("exchangeLots").copy();
         data.technologies=tag.getCompound("technologies").copy();data.researchProjects=tag.getCompound("researchProjects").copy();
         data.rush=tag.getCompound("rush").copy();
         data.reputation=tag.getCompound("reputation").copy();
@@ -389,6 +392,7 @@ public final class WorldEconomy extends SavedData {
         tag.put("energy",energy.copy()); tag.put("tiers",tiers.copy()); tag.put("statistics",statistics.copy());
         tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("history",history.copy());tag.put("resourceOffers",resourceOffers.copy());tag.put("merchantPurchases",merchantPurchases.copy());tag.put("supplyIndex",supplyIndex.copy());tag.put("supplyDelivered",supplyDelivered.copy());tag.put("exportedItems",exportedItems.copy());tag.put("importedItems",importedItems.copy());tag.put("importReserve",importReserve.copy());tag.put("importBudget",importBudget.copy());tag.put("importLedger",importLedger.copy());tag.put("access",access.copy());tag.put("orders",orders.copy());tag.put("income",income.copy());tag.put("expenses",expenses.copy());tag.put("names",names.copy());tag.put("partners",partners.copy());tag.put("invitations",invitations.copy());tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
         tag.put("research",research.copy());tag.put("land",land.copy());
+        tag.put("exchangeLots",exchangeLots.copy());
         tag.put("technologies",technologies.copy());tag.put("researchProjects",researchProjects.copy());
         tag.put("rush",rush.copy());
         tag.put("reputation",reputation.copy());
