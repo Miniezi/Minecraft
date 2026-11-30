@@ -61,7 +61,7 @@ public final class Equipment {
   new Entry("immersiveengineering:hammer",15,0),new Entry("immersiveengineering:wirecutter",15,0),
   new Entry("mekanism:basic_universal_cable",5,0),
   new Entry("energy_tycoon:market_terminal",80,0),new Entry("energy_tycoon:company_computer",80,0),
-  new Entry("energy_tycoon:grid_terminal",100,0),new Entry("energy_tycoon:research_center",150,0),new Entry("energy_tycoon:research_power_terminal",100,0),
+  new Entry("energy_tycoon:grid_terminal",100,0),new Entry("energy_tycoon:research_center",150,0),new Entry("energy_tycoon:exchange_terminal",120,0),new Entry("energy_tycoon:research_power_terminal",100,0),
   new Entry("energy_tycoon:fluid_import_terminal",180,1),new Entry("energy_tycoon:fluid_export_terminal",180,1),
   new Entry("energy_tycoon:import_terminal",120,1),new Entry("energy_tycoon:export_terminal",120,1),
   new Entry("mekanism:basic_mechanical_pipe",8,1),new Entry("mekanism:basic_logistical_transporter",8,1),
