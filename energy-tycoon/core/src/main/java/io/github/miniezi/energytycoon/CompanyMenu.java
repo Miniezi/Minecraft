@@ -12,7 +12,7 @@ public final class CompanyMenu extends AbstractContainerMenu {
  public static final int MAX_PARTNERS=32;
  public static final int PARTNER_WORDS=5;
  public static final int ORE=PARTNERS+1+MAX_PARTNERS*PARTNER_WORDS;
- private final int[] words=new int[4*(ORE+4)];
+ private final int[] words=new int[4*(ORE+8)];
  private final java.util.List<java.util.UUID> peers=new java.util.ArrayList<>();
  private long peerRefresh=Long.MIN_VALUE;
  private void refreshPeers(ServerPlayer sp){
@@ -81,6 +81,7 @@ public final class CompanyMenu extends AbstractContainerMenu {
   if(index==ORE+1)return d.researchLevel(u,0);
   if(index==ORE+2)return d.researchLevel(u,1);
   if(index==ORE+3)return d.landLevel(u);
+  if(index>=ORE+4&&index<ORE+8)return d.merchantReputation(u,index-ORE-4);
   if(index>=PARTNERS)return peerMetric(sp,d,index);
   if(index==BANK)return Progression.loanLimit(d.license(u));
   if(index==BANK+1)return d.recentPower(u,sp.server.overworld().getGameTime());
