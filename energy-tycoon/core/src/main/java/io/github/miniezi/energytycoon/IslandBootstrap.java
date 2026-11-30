@@ -23,6 +23,8 @@ public final class IslandBootstrap {
   level.setBlockAndUpdate(StarterIsland.at(c,3,1,3),IndustryRegistry.GRID.get().defaultBlockState());
   if(level.getBlockEntity(StarterIsland.at(c,3,1,3)) instanceof IndustryEntity be)be.claim(p.getUUID());
   p.teleportTo(level,c.x()+0.5,IslandLayout.Y+1,c.z()+0.5,p.getYRot(),p.getXRot());
+  level.setBlockAndUpdate(StarterIsland.at(c,4,1,3),IndustryRegistry.LAB.get().defaultBlockState());
+  if(level.getBlockEntity(StarterIsland.at(c,4,1,3)) instanceof IndustryEntity lab)lab.claim(p.getUUID());
   d.balance(p.getUUID());StarterKit.give(p);p.getPersistentData().putBoolean("energy_tycoon_joined",true);
   return true;
  }
