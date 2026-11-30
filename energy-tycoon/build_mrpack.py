@@ -3,7 +3,7 @@ import json, hashlib, pathlib, urllib.request, urllib.parse, urllib.error, zipfi
 ROOT=pathlib.Path(__file__).resolve().parent
 MC="1.21.1"
 LOADER="neoforge"
-NEO="21.1.249"
+NEO="21.1.248"
 def api(path, **query):
     url="https://api.modrinth.com/v2/"+path
     if query: url+="?"+urllib.parse.urlencode(query)
