@@ -1,0 +1,54 @@
+{
+  "name": "Energy Tycoon Atmosphere",
+  "version": "0.4-alpha",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "world": "skyblock",
+  "difficulty": "hard",
+  "multiplayer": true,
+  "mods": [
+    "mekanism",
+    "mekanism-generators",
+    "zerocore",
+    "extreme-reactors",
+    "immersiveengineering",
+    "ae2",
+    "kubejs",
+    "jade",
+    "jei",
+    "sophisticated-storage",
+    "functional-storage",
+    "chipped",
+    "rechiseled",
+    "framedblocks",
+    "supplementaries",
+    "macaws-bridges",
+    "macaws-doors",
+    "macaws-lights-and-lamps"
+  ],
+  "client": [
+    "iris",
+    "sodium",
+    "ambientsounds",
+    "sound-physics-remastered"
+  ],
+  "shaders": [
+    "complementary-reimagined"
+  ],
+  "excluded": [
+    "create",
+    "powah",
+    "lightmans-currency",
+    "lc-tech"
+  ],
+  "market": {
+    "energyFEPerCopper": 100000,
+    "decor": "buy-only, registry-filtered",
+    "currency": "energy_tycoon:internal_account"
+  },
+  "optionalMods": [
+    "ftb-quests",
+    "ftb-teams",
+    "ftb-library"
+  ]
+}
