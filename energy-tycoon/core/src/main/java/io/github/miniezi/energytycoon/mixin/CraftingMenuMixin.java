@@ -15,14 +15,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(CraftingMenu.class)
 public abstract class CraftingMenuMixin {
  @Inject(method="slotChangedCraftingGrid",at=@At("TAIL"))
- private static void energyTycoon$research(AbstractContainerMenu menu,Level level,Player player,CraftingContainer input,ResultContainer result,CallbackInfo ci){
+ private static void energyTycoon$research(AbstractContainerMenu menu,Level level,Player player,CraftingContainer input,ResultContainer result,net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe> recipe,CallbackInfo ci){
   if(!(player instanceof ServerPlayer sp)||sp.isCreative())return;
   var stack=result.getItem(0);if(stack.isEmpty())return;
   var d=WorldEconomy.get(sp.server);
   String id=BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
   if(!d.technologyAllowed(sp.getUUID(),id)){
    result.setItem(0,net.minecraft.world.item.ItemStack.EMPTY);
-   menu.broadcastChanges();
+   menu.setRemoteSlot(0,net.minecraft.world.item.ItemStack.EMPTY);
+   sp.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(menu.containerId,menu.incrementStateId(),0,net.minecraft.world.item.ItemStack.EMPTY));
   }
  }
 }
