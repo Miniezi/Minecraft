@@ -8,5 +8,6 @@
   "block.energy_tycoon.fluid_import_terminal": "Fluid Import Terminal",
   "block.energy_tycoon.fluid_export_terminal": "Fluid Export Terminal",
   "block.energy_tycoon.research_center": "Research Center",
-  "block.energy_tycoon.research_power_terminal": "Research Power Terminal"
+  "block.energy_tycoon.research_power_terminal": "Research Power Terminal",
+  "block.energy_tycoon.exchange_terminal": "Exchange Terminal"
 }
