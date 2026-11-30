@@ -89,7 +89,7 @@ public final class WorldEconomy extends SavedData {
     private long researchTick;
     public int technologyMask(UUID id){
         var r=researchProjects.getCompound(key(id));
-        if(r.contains("node")&&researchTick>=r.getLong("finish")&&totalEnergy(id)>=r.getLong("energyGoal")){
+        if(r.contains("node")&&researchTick>=r.getLong("finish")&&r.getLong("labEnergy")>=Technology.FE[r.getInt("node")]){
             int n=r.getInt("node");
             if(n>=0&&n<Technology.NODES.size())technologies.putInt(key(id),technologies.getInt(key(id))|Technology.bit(n));
             researchProjects.remove(key(id));setDirty();
@@ -99,12 +99,22 @@ public final class WorldEconomy extends SavedData {
     public boolean technologyAllowed(UUID id,String item){return !skyblockEnabled||Technology.allowed(technologyMask(id),item);}
     public int researchNode(UUID id){technologyMask(id);var r=researchProjects.getCompound(key(id));return r.contains("node")?r.getInt("node"):-1;}
     public long researchSeconds(UUID id){return researchNode(id)<0?0:Math.max(0,(researchProjects.getCompound(key(id)).getLong("finish")-researchTick+19)/20);}
-    public long researchEnergyLeft(UUID id){return researchNode(id)<0?0:Math.max(0,researchProjects.getCompound(key(id)).getLong("energyGoal")-totalEnergy(id));}
+    public long researchEnergyLeft(UUID id){return researchNode(id)<0?0:Math.max(0,Technology.FE[researchNode(id)]-researchProjects.getCompound(key(id)).getLong("labEnergy"));}
+    private final java.util.Map<String,Integer> labUsed=new java.util.HashMap<>();
+    private long labTick=Long.MIN_VALUE;
+    public int receiveResearch(UUID id,int requested,boolean simulate){
+        int n=researchNode(id);if(n<0||requested<=0)return 0;
+        if(labTick!=researchTick){labUsed.clear();labTick=researchTick;}
+        String k=key(id);int limit=(int)Economy.gridLimit(tier(id));
+        int accepted=(int)Math.min(researchEnergyLeft(id),Math.min(requested,Math.max(0,limit-labUsed.getOrDefault(k,0))));
+        if(accepted>0&&!simulate){var r=researchProjects.getCompound(k);r.putLong("labEnergy",r.getLong("labEnergy")+accepted);researchProjects.put(k,r);labUsed.merge(k,accepted,Integer::sum);setDirty();}
+        return accepted;
+    }
     public boolean study(UUID id,int n){
         if(!skyblockEnabled||mode==Mode.UNSET||n<0||n>=Technology.NODES.size()||researchNode(id)>=0)return false;
         int mask=technologyMask(id);var t=Technology.NODES.get(n);
         if(Technology.unlocked(mask,n)||(mask&t.prerequisites())!=t.prerequisites()||license(id)<t.license()||!debit(id,t.price()))return false;
-        var r=new CompoundTag();r.putInt("node",n);r.putLong("finish",researchTick+20L*Technology.SECONDS[n]);r.putLong("energyGoal",FinanceMath.add(totalEnergy(id),Technology.FE[n]));researchProjects.put(key(id),r);setDirty();return true;
+        var r=new CompoundTag();r.putInt("node",n);r.putLong("finish",researchTick+20L*Technology.SECONDS[n]);r.putLong("labEnergy",0);researchProjects.put(key(id),r);setDirty();return true;
     }
     public void testTechnology(UUID id,boolean all){researchProjects.remove(key(id));technologies.putInt(key(id),all?(1<<Technology.NODES.size())-1:0);setDirty();}
     private CompoundTag rush=new CompoundTag();
