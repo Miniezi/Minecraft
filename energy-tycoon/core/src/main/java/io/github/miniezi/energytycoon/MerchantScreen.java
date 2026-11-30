@@ -14,7 +14,7 @@ public final class MerchantScreen extends AbstractContainerScreen<MerchantMenu>{
  public MerchantScreen(MerchantMenu m,Inventory i,Component t){super(m,i,t);imageWidth=300;imageHeight=268;}
  @Override protected void init(){super.init();buys.clear();for(int i=0;i<MerchantCatalog.SLOTS;i++){final int slot=i;buys.add(addRenderableWidget(Button.builder(Component.literal("Купить"),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,slot);}).bounds(leftPos+228,topPos+64+i*34,60,22).build()));}delivery=addRenderableWidget(Button.builder(Component.literal("Сдать"),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,MerchantCatalog.SLOTS);}).bounds(leftPos+228,topPos+224,60,22).build());}
  @Override public void render(GuiGraphics g,int x,int y,float t){
-  for(int i=0;i<buys.size();i++){var o=MerchantCatalog.offer(menu.type(),i,menu.cycle());buys.get(i).active=menu.current()&&menu.stock(i)>0&&menu.license()>=o.license()&&BuiltInRegistries.ITEM.get(ResourceLocation.parse(o.id()))!=Items.AIR;}
+  for(int i=0;i<buys.size();i++){var o=MerchantCatalog.offer(menu.type(),i,menu.cycle());buys.get(i).active=menu.current()&&menu.stock(i)>0&&menu.license()>=o.license()&&Technology.allowed(menu.technologyMask(),o.id())&&BuiltInRegistries.ITEM.get(ResourceLocation.parse(o.id()))!=Items.AIR;}
   var request=MerchantCatalog.request(menu.type(),menu.cycle());delivery.active=menu.current()&&!menu.orderDone()&&menu.license()>=request.license()&&menu.orderCount()>=request.count();
   super.render(g,x,y,t);
  }
