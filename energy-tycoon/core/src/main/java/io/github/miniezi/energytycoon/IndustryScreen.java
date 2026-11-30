@@ -20,7 +20,7 @@ public final class IndustryScreen extends AbstractContainerScreen<IndustryMenu>{
  private int pages(){return Math.max(1,(count()+3)/4);}
  private String name(int n){if(kind()==3)return FluidTrade.PRODUCTS.get(n).name();var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(IndustryEntity.IMPORTS.get(n)));return item==Items.AIR?"Недоступно":item.getDescription().getString();}
  private long price(int n){return kind()==3?FluidTrade.PRODUCTS.get(n).buy():TradeRules.buy(IndustryEntity.IMPORTS.get(n));}
- private boolean available(int n){if(kind()==3){var p=FluidTrade.PRODUCTS.get(n);return menu.value(10)>=p.license()&&BuiltInRegistries.FLUID.get(ResourceLocation.parse(p.id()))!=net.minecraft.world.level.material.Fluids.EMPTY;}String id=IndustryEntity.IMPORTS.get(n);return menu.value(10)>=TradeRules.importLicense(id)&&BuiltInRegistries.ITEM.get(ResourceLocation.parse(id))!=Items.AIR;}
+ private boolean available(int n){if(kind()==3){var p=FluidTrade.PRODUCTS.get(n);return menu.value(10)>=p.license()&&Technology.allowed((int)menu.value(18),p.id())&&BuiltInRegistries.FLUID.get(ResourceLocation.parse(p.id()))!=net.minecraft.world.level.material.Fluids.EMPTY;}String id=IndustryEntity.IMPORTS.get(n);return menu.value(10)>=TradeRules.importLicense(id)&&Technology.allowed((int)menu.value(18),id)&&BuiltInRegistries.ITEM.get(ResourceLocation.parse(id))!=Items.AIR;}
  @Override protected void init(){
   super.init();choices.clear();
   toggle=addRenderableWidget(Button.builder(Component.literal("Пуск"),b->action(0)).bounds(leftPos+12,topPos+214,292,20).build());
@@ -50,12 +50,23 @@ public final class IndustryScreen extends AbstractContainerScreen<IndustryMenu>{
   if(importing())g.fill(leftPos+8,topPos+174,leftPos+308,topPos+207,0xff26323d);
  }
  @Override protected void renderLabels(GuiGraphics g,int x,int y){
-  String[] titles={"Электросеть","Импорт предметов","Экспорт предметов","Импорт жидкостей","Экспорт жидкостей"};
-  g.drawString(font,titles[Math.max(0,Math.min(4,kind()))],12,11,0xffe6edf3);
+  String[] titles={"Электросеть","Импорт предметов","Экспорт предметов","Импорт жидкостей","Экспорт жидкостей","Питание лаборатории"};
+  g.drawString(font,titles[Math.max(0,Math.min(5,kind()))],12,11,0xffe6edf3);
   String state=menu.value(1)==1?"АКТИВЕН":"ПАУЗА";
   g.drawString(font,state,304-font.width(state),11,menu.value(1)==1?0xff79d4a3:0xffdc9e72);
   g.drawString(font,"Баланс: "+menu.value(3)+" мон.",16,37,0xfff0ce84);
-  if(importing()){
+  if(kind()==5){
+   int n=(int)menu.value(15)-1;
+   g.drawString(font,"Лимит приема: "+menu.value(5)+" FE/t",16,54,0xff69b7e5);
+   g.drawString(font,"Энергия не продается в сеть",16,69,0xffa6b8c5);
+   if(n<0||n>=Technology.NODES.size()){g.drawString(font,"Нет активного исследования",16,105,0xffe6be75);return;}
+   g.drawString(font,font.plainSubstrByWidth(Technology.NODES.get(n).name(),280),16,105,0xffe6edf3);
+   long goal=Technology.FE[n],left=menu.value(16);
+   g.drawString(font,"Получено: "+Math.max(0,goal-left)+" / "+goal+" FE",16,125,0xffe6be75);
+   g.fill(16,144,300,155,0xff26323d);
+   g.fill(16,144,16+(int)(284.0*Math.max(0,goal-left)/goal),155,0xff69b7e5);
+   g.drawString(font,"Осталось времени: "+menu.value(17)+" с",16,170,0xffa6b8c5);
+  }else if(importing()){
    int n=Math.max(0,Math.min(count()-1,(int)menu.value(kind()==3?11:2)));
    if(kind()==1){var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(IndustryEntity.IMPORTS.get(n)));g.renderItem(new ItemStack(item),16,56);}
    else{g.fill(16,54,30,75,0xff286987);g.fill(19,61,27,73,0xff68c6e8);}
