@@ -7,7 +7,55 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
 public final class CompanyMenu extends AbstractContainerMenu {
- private final int[] words=new int[4*(43+2*TradeRules.EXPORTS.size())];
+ public static final int BANK=43+2*TradeRules.EXPORTS.size();
+ public static final int PARTNERS=BANK+3;
+ public static final int MAX_PARTNERS=32;
+ public static final int PARTNER_WORDS=5;
+ private final int[] words=new int[4*(PARTNERS+1+MAX_PARTNERS*PARTNER_WORDS)];
+ private final java.util.List<java.util.UUID> peers=new java.util.ArrayList<>();
+ private long peerRefresh=Long.MIN_VALUE;
+ private void refreshPeers(ServerPlayer sp){
+  long now=sp.server.overworld().getGameTime();
+  if(peerRefresh==now)return;
+  peerRefresh=now;
+  // Stable slots for the lifetime of the menu; disconnected peers are never reassigned.
+  for(var p:sp.server.getPlayerList().getPlayers())if(!p.getUUID().equals(sp.getUUID())&&!peers.contains(p.getUUID())&&peers.size()<MAX_PARTNERS)peers.add(p.getUUID());
+ }
+ private ServerPlayer peer(ServerPlayer sp,int index){return index>=0&&index<peers.size()?sp.server.getPlayerList().getPlayer(peers.get(index)):null;}
+ private long peerMetric(ServerPlayer sp,WorldEconomy d,int index){
+  refreshPeers(sp);
+  if(index==PARTNERS)return d.mode()==WorldEconomy.Mode.FREE_MARKET?peers.size():0;
+  int row=(index-PARTNERS-1)/PARTNER_WORDS,field=(index-PARTNERS-1)%PARTNER_WORDS;
+  if(row<0||row>=peers.size()||d.mode()!=WorldEconomy.Mode.FREE_MARKET)return 0;
+  var q=peer(sp,row);if(q==null)return 0;
+  var u=sp.getUUID();var v=q.getUUID();long now=sp.server.overworld().getGameTime();
+  if(field==0)return 1|(d.allied(u,v)?2:0)|(d.invited(v,u,now)?4:0)|(d.invited(u,v,now)?8:0)|(d.mayVisit(u,v)?16:0)|(d.mayVisit(v,u)?32:0);
+  String name=q.getScoreboardName();
+  long packed=0;for(int i=0;i<4;i++){int n=(field-1)*4+i;if(n<name.length())packed|=(long)name.charAt(n)<<(16*i);}
+  return packed;
+ }
+ public String peerName(int row){StringBuilder b=new StringBuilder();for(int f=1;f<=4;f++){long n=value(PARTNERS+1+row*PARTNER_WORDS+f);for(int i=0;i<4;i++){char c=(char)(n>>>(16*i));if(c!=0)b.append(c);}}return b.toString();}
+ public long peerFlags(int row){return value(PARTNERS+1+row*PARTNER_WORDS);}
+ private boolean peerAction(ServerPlayer sp,WorldEconomy d,int action){
+  int row=(action-32)/5,op=(action-32)%5;
+  var q=peer(sp,row);if(q==null||d.mode()!=WorldEconomy.Mode.FREE_MARKET)return false;
+  var u=sp.getUUID();var v=q.getUUID();long now=sp.server.overworld().getGameTime();
+  return switch(op){
+   case 0->{boolean ok=d.invite(u,v,now);if(ok)q.sendSystemMessage(Component.literal("Приглашение в альянс от "+sp.getScoreboardName()));yield ok;}
+   case 1->d.accept(v,u,now);
+   case 2->d.revoke(u,v);
+   case 3->d.grant(u,v,!d.mayVisit(u,v));
+   case 4->visit(sp,d,v);
+   default->false;
+  };
+ }
+ private boolean visit(ServerPlayer sp,WorldEconomy d,java.util.UUID v){
+  if(!d.mayVisit(v,sp.getUUID())||d.island(v)<0)return false;
+  var c=IslandLayout.center(d.island(v));var level=sp.server.overworld();
+  var floor=new net.minecraft.core.BlockPos(c.x(),IslandLayout.Y,c.z());
+  if(!level.getBlockState(floor).isFaceSturdy(level,floor,net.minecraft.core.Direction.UP)||!level.getBlockState(floor.above()).isAir()||!level.getBlockState(floor.above(2)).isAir())return false;
+  sp.teleportTo(level,c.x()+0.5,IslandLayout.Y+1,c.z()+0.5,sp.getYRot(),sp.getXRot());return true;
+ }
  private final net.minecraft.core.BlockPos pos;
  public CompanyMenu(int id,Inventory inv){this(id,inv,null);}
  public CompanyMenu(int id,Inventory inv,net.minecraft.core.BlockPos pos){
@@ -28,6 +76,10 @@ public final class CompanyMenu extends AbstractContainerMenu {
    var m=TradeRules.EXPORTS.get((index-43)/2);
    return (index-43)%2==0?d.quoteExport(m.id(),m.price(),d.day()):d.marketVolume(m.id());
   }
+  if(index>=PARTNERS)return peerMetric(sp,d,index);
+  if(index==BANK)return Progression.loanLimit(d.license(u));
+  if(index==BANK+1)return d.recentPower(u,sp.server.overworld().getGameTime());
+  if(index==BANK+2)return d.mode().ordinal();
   return switch(index){case 0->d.balance(u);case 1->d.debt(u);case 2->d.totalEnergy(u);case 3->d.license(u);case 4->d.tier(u);case 5->d.contractProgress(u);case 6->d.questIndex(u);case 7->d.contractIndex(u);case 8->d.income(u);case 9->d.expenses(u);case 10->d.day();case 39->d.supplyIndex(u);case 40->d.supplyDelivered(u);case 41->d.exportedItems(u);case 42->d.importedItems(u);default->0;};
  }
  public long value(int index){long result=0;for(int n=0;n<4;n++)result|=(long)words[index*4+n]<<(16*n);return result;}
@@ -36,7 +88,7 @@ public final class CompanyMenu extends AbstractContainerMenu {
  @Override public boolean clickMenuButton(Player p,int action){
   if(!(p instanceof ServerPlayer sp)||!stillValid(p))return false;
   var d=WorldEconomy.get(sp.server);var u=sp.getUUID();
-  boolean ok=switch(action){case 0->d.unlock(u);case 1->d.upgrade(u);case 2->d.claimContract(u);case 3->d.borrow(u,Progression.loanLimit(d.license(u)));case 4->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),d.debt(u)));case 5->d.claimQuest(u);case 6->d.claimSupply(u);default->false;};
+  boolean ok=action>=32?peerAction(sp,d,action):switch(action){case 0->d.unlock(u);case 1->d.upgrade(u);case 2->d.claimContract(u);case 3->d.borrow(u,Progression.loanLimit(d.license(u)));case 4->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),d.debt(u)));case 5->d.claimQuest(u);case 6->d.claimSupply(u);case 7->d.borrow(u,Math.max(1,Progression.loanLimit(d.license(u))/4));case 8->d.borrow(u,Math.max(1,Progression.loanLimit(d.license(u))/2));case 9->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),Math.min(d.debt(u),100)));case 10->d.debt(u)>0&&d.balance(u)>0&&d.repay(u,Math.min(d.balance(u),Math.min(d.debt(u),1000)));default->false;};
   sp.sendSystemMessage(Component.literal(ok?"Операция выполнена.":"Условия не выполнены."));
   broadcastChanges();return ok;
  }
