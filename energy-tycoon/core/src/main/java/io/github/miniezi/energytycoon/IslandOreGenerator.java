@@ -15,9 +15,9 @@ public final class IslandOreGenerator {
  public static BlockState roll(int n){
   if(n<690)return Blocks.COBBLESTONE.defaultBlockState();
   if(n<800)return Blocks.COAL_ORE.defaultBlockState();
-  if(n<880)return Blocks.IRON_ORE.defaultBlockState();
-  if(n<930)return Blocks.COPPER_ORE.defaultBlockState();
-  if(n<945)return Blocks.GOLD_ORE.defaultBlockState();
+  if(n<850)return Blocks.IRON_ORE.defaultBlockState();
+  if(n<940)return Blocks.COPPER_ORE.defaultBlockState();
+  if(n<955)return Blocks.GOLD_ORE.defaultBlockState();
   return Blocks.REDSTONE_ORE.defaultBlockState();
  }
  public static void tick(PlayerTickEvent.Post e){
