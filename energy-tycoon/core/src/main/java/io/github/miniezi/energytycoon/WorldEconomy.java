@@ -19,6 +19,18 @@ public final class WorldEconomy extends SavedData {
     private CompoundTag history=new CompoundTag(), access=new CompoundTag(), orders=new CompoundTag();
     private long currentDay=0;
     private CompoundTag merchantPurchases=new CompoundTag();
+    public boolean merchantOrderDone(UUID id,int type,long cycle){
+        var account=merchantPurchases.getCompound(key(id));
+        return account.contains("cycle")&&account.getLong("cycle")==cycle&&account.getBoolean("order:"+type);
+    }
+    public boolean merchantOrderReward(UUID id,int type,long cycle){
+        if(cycle!=MerchantCatalog.cycle(currentDay)||type<0||type>=MerchantCatalog.TYPES.size()||merchantOrderDone(id,type,cycle))return false;
+        var request=MerchantCatalog.request(type,cycle);
+        if(license(id)<request.license()||balance(id)>Long.MAX_VALUE-request.reward())return false;
+        String k=key(id);var account=merchantPurchases.getCompound(k);
+        if(!account.contains("cycle")||account.getLong("cycle")!=cycle){account=new CompoundTag();account.putLong("cycle",cycle);}
+        account.putBoolean("order:"+type,true);merchantPurchases.put(k,account);credit(id,request.reward());setDirty();return true;
+    }
     public int merchantRemaining(UUID id,int type,int slot,long cycle){
         var offer=MerchantCatalog.offer(type,slot,cycle);
         var account=merchantPurchases.getCompound(key(id));
