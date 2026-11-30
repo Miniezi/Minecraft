@@ -5,7 +5,15 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
- private int tab=0;
+ private int tab=0,peerIndex=0;
+ private final java.util.List<Button> partnerButtons=new java.util.ArrayList<>(),bankButtons=new java.util.ArrayList<>();
+ private void send(int action){if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);}
+ private int peerCount(){return Math.max(0,Math.min(CompanyMenu.MAX_PARTNERS,(int)menu.value(CompanyMenu.PARTNERS)));}
+ private void changePeer(int delta){peerIndex=Math.floorMod(peerIndex+delta,Math.max(1,peerCount()));}
+ private void showTabs(){
+  for(var b:partnerButtons)b.visible=tab==6;
+  for(var b:bankButtons)b.visible=tab==7;
+ }
  private int plan=0;
  private int project=0,materialPage=0;
  private Button projectNext,projectPrev,materialNext;
@@ -15,8 +23,8 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  private final java.util.List<Button> actions=new java.util.ArrayList<>();
  public CompanyScreen(CompanyMenu m,Inventory i,Component t){super(m,i,t);imageWidth=300;imageHeight=244;}
  @Override protected void init(){
-  super.init();actions.clear();
-  addRenderableWidget(Button.builder(Component.literal("Разделы >"),b->{tab=(tab+1)%6;for(var a:actions)a.visible=tab==0;supplyClaim.visible=tab==3;projectNext.visible=projectPrev.visible=materialNext.visible=tab==4;exchangeNext.visible=exchangePrev.visible=exchangeMode.visible=tab==5;}).bounds(leftPos+164,topPos+4,124,18).build());
+  super.init();actions.clear();partnerButtons.clear();bankButtons.clear();
+  addRenderableWidget(Button.builder(Component.literal("Разделы >"),b->{tab=(tab+1)%8;for(var a:actions)a.visible=tab==0;supplyClaim.visible=tab==3;projectNext.visible=projectPrev.visible=materialNext.visible=tab==4;exchangeNext.visible=exchangePrev.visible=exchangeMode.visible=tab==5;showTabs();}).bounds(leftPos+164,topPos+4,124,18).build());
   String[] labels={"Лицензия","Улучшить сеть","Контракт","Взять кредит","Погасить долг","Награда квеста"};
   for(int i=0;i<labels.length;i++){final int a=i;actions.add(addRenderableWidget(Button.builder(Component.literal(labels[i]),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,a);}).bounds(leftPos+12+(i%2)*138,topPos+166+(i/2)*24,132,20).build()));actions.get(i).visible=tab==0;}
   supplyClaim=addRenderableWidget(Button.builder(Component.literal("Получить премию за поставку"),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,6);}).bounds(leftPos+12,topPos+200,276,22).build());
@@ -29,6 +37,32 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   exchangeNext=addRenderableWidget(Button.builder(Component.literal(">"),b->{exchangePage=(exchangePage+1)%exchangePages();}).bounds(leftPos+244,topPos+210,44,20).build());
   exchangeMode=addRenderableWidget(Button.builder(Component.literal("Импорт / Экспорт"),b->{exchangeImport=!exchangeImport;exchangePage=0;}).bounds(leftPos+65,topPos+210,170,20).build());
   exchangeNext.visible=exchangePrev.visible=exchangeMode.visible=tab==5;
+  partnerButtons.add(addRenderableWidget(Button.builder(Component.literal("<"),b->changePeer(-1)).bounds(leftPos+12,topPos+55,35,20).build()));
+  partnerButtons.add(addRenderableWidget(Button.builder(Component.literal(">"),b->changePeer(1)).bounds(leftPos+253,topPos+55,35,20).build()));
+  String[] partnership={"Пригласить","Принять","Расторгнуть","Доступ на остров","Посетить"};
+  for(int n=0;n<partnership.length;n++){final int op=n;partnerButtons.add(addRenderableWidget(Button.builder(Component.literal(partnership[n]),b->send(32+peerIndex*5+op)).bounds(leftPos+12+(n%2)*138,topPos+130+(n/2)*25,132,20).build()));}
+  String[] bank={"Кредит 25%","Кредит 50%","Кредит 100%","Погасить 100","Погасить 1000","Погасить всё"};
+  int[] ids={7,8,3,9,10,4};
+  for(int n=0;n<bank.length;n++){final int op=ids[n];bankButtons.add(addRenderableWidget(Button.builder(Component.literal(bank[n]),b->send(op)).bounds(leftPos+12+(n%2)*138,topPos+140+(n/2)*27,132,22).build()));}
+  showTabs();
+ }
+ @Override public void render(GuiGraphics g,int x,int y,float t){
+  if(tab==6&&partnerButtons.size()==7){
+   if(peerIndex>=peerCount())peerIndex=0;
+   long flags=peerCount()>0?menu.peerFlags(peerIndex):0;
+   boolean online=(flags&1)!=0,allied=(flags&2)!=0;
+   partnerButtons.get(0).active=partnerButtons.get(1).active=peerCount()>1;
+   partnerButtons.get(2).active=online&&!allied&&(flags&8)==0;
+   partnerButtons.get(3).active=online&&(flags&4)!=0;
+   partnerButtons.get(4).active=online&&allied;
+   partnerButtons.get(5).active=online&&allied;
+   partnerButtons.get(5).setMessage(Component.literal((flags&16)!=0?"Закрыть доступ":"Разрешить визит"));
+   partnerButtons.get(6).active=online&&(flags&32)!=0;
+  }
+  if(tab==7&&bankButtons.size()==6){
+   for(int i=0;i<6;i++)bankButtons.get(i).active=i<3?menu.value(1)==0:menu.value(1)>0&&menu.value(0)>0;
+  }
+  super.render(g,x,y,t);
  }
  private int exchangePages(){return ((exchangeImport?TradeRules.IMPORTS.size():TradeRules.EXPORTS.size())+5)/6;}
  @Override public boolean keyPressed(int key,int scan,int mods){
@@ -38,6 +72,25 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff20252b);}
  @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY){
   g.drawString(font,title,12,8,0xffffff);
+  if(tab==7){
+   long limit=menu.value(CompanyMenu.BANK);
+   g.drawString(font,"Банк предприятия",12,31,0xffe6be75);
+   g.drawString(font,"Баланс: "+menu.value(0),12,53,0xffffff);
+   g.drawString(font,"Долг: "+menu.value(1),12,70,0xffffff);
+   g.drawString(font,"Лимит кредита: "+limit,12,87,0xffe6be75);
+   g.drawString(font,"Ставка: 10% за кредит",12,104,0xffaaaaaa);
+   g.drawString(font,"Частичное погашение доступно",12,121,0xffaaaaaa);
+   return;
+  }
+  if(tab==6){
+   g.drawString(font,"Партнёры и альянсы",12,31,0xffe6be75);
+   if(peerCount()==0){g.drawString(font,"Нет доступных партнёров",12,90,0xffaaaaaa);return;}
+   long flags=menu.peerFlags(peerIndex);
+   g.drawString(font,font.plainSubstrByWidth(menu.peerName(peerIndex),190),52,61,0xffffff);
+   g.drawString(font,"Игрок "+(peerIndex+1)+" / "+peerCount(),12,82,0xffaaaaaa);
+   g.drawString(font,(flags&1)==0?"Не в сети":(flags&2)!=0?"Союзник":(flags&4)!=0?"Входящее приглашение":(flags&8)!=0?"Приглашение отправлено":"Независимая компания",12,99,0xffe6be75);
+   return;
+  }
   if(tab==5){
    g.drawString(font,exchangeImport?"Биржа — закупка сырья":"Биржа — продажа продукции",12,30,0xffe6be75);
    g.drawString(font,"Товар",12,52,0xffaaaaaa);
