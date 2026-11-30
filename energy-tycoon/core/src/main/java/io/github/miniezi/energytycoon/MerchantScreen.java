@@ -24,7 +24,7 @@ public final class MerchantScreen extends AbstractContainerScreen<MerchantMenu>{
   g.drawString(font,menu.current()?"Обновление через "+menu.days()+" игровых суток":"Ассортимент обновлён — откройте снова",12,26,0xffaaaaaa);
   for(int i=0;i<MerchantCatalog.SLOTS;i++){var o=MerchantCatalog.offer(menu.type(),i,menu.cycle());var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(o.id()));int yy=44+i*34;
    g.fill(12,yy-2,288,yy+29,0xff343b43);g.renderItem(new ItemStack(item),15,yy+4);
-   g.drawString(font,font.plainSubstrByWidth(item.getDescription().getString(),185),38,yy,0xffffff);
+   g.drawString(font,font.plainSubstrByWidth(item==Items.AIR?"Товар временно недоступен":item.getDescription().getString(),185),38,yy,0xffffff);
    g.drawString(font,o.price()+" мон. | Остаток: "+menu.stock(i)+" | Лиц. "+(o.license()+1),38,yy+13,0xffe6be75);
   }
   var r=MerchantCatalog.request(menu.type(),menu.cycle());var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(r.id()));
