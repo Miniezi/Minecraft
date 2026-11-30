@@ -14,6 +14,10 @@ public final class Technology {
  new Node("Термоядерный синтез","Термоядерные реакторы и лазерный запуск",1200000,5,64),
  new Node("Цифровая автоматизация","AE2: сети, хранение и автокрафт",8000,2,2|512),
  new Node("Промышленное хранение","Складские ящики, контроллеры, уплотнение и жидкости",1200,1,2));
+ public static final int[] SECONDS={60,90,180,240,360,360,600,900,240,120};
+ public static final long[] FE={50000,75000,500000,2000000,10000000,15000000,100000000,1000000000,3000000,150000};
+ public static final int[] IRON={4,8,16,24,64,64,128,256,32,16};
+ public static final int[] COPPER={8,4,24,32,64,64,128,256,64,24};
  public static int bit(int n){return 1<<n;}
  public static boolean unlocked(int mask,int n){return n<0||(mask&bit(n))!=0;}
  public static boolean allowed(int mask,String id){return unlocked(mask,required(id));}
