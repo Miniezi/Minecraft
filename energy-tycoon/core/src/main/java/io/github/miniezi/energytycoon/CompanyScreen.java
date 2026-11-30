@@ -6,6 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  private int tab=0,peerIndex=0;
+ private Button oreUpgrade;
+ private final java.util.List<Button> tabs=new java.util.ArrayList<>();
  private final java.util.List<Button> partnerButtons=new java.util.ArrayList<>(),bankButtons=new java.util.ArrayList<>();
  private void send(int action){if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);}
  private int peerCount(){return Math.max(0,Math.min(CompanyMenu.MAX_PARTNERS,(int)menu.value(CompanyMenu.PARTNERS)));}
@@ -13,6 +15,11 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  private void showTabs(){
   for(var b:partnerButtons)b.visible=tab==6;
   for(var b:bankButtons)b.visible=tab==7;
+  if(oreUpgrade!=null)oreUpgrade.visible=tab==8;
+  for(var a:actions)a.visible=tab==0;
+  supplyClaim.visible=tab==3;projectNext.visible=projectPrev.visible=materialNext.visible=tab==4;
+  exchangeNext.visible=exchangePrev.visible=exchangeMode.visible=tab==5;
+  for(int n=0;n<tabs.size();n++)tabs.get(n).active=n!=tab;
  }
  private int plan=0;
  private int project=0,materialPage=0;
@@ -21,10 +28,12 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  private int exchangePage=0;
  private boolean exchangeImport=false;
  private final java.util.List<Button> actions=new java.util.ArrayList<>();
- public CompanyScreen(CompanyMenu m,Inventory i,Component t){super(m,i,t);imageWidth=300;imageHeight=244;}
+ public CompanyScreen(CompanyMenu m,Inventory i,Component t){super(m,i,t);imageWidth=396;imageHeight=244;}
  @Override protected void init(){
-  super.init();actions.clear();partnerButtons.clear();bankButtons.clear();
-  addRenderableWidget(Button.builder(Component.literal("Разделы >"),b->{tab=(tab+1)%8;for(var a:actions)a.visible=tab==0;supplyClaim.visible=tab==3;projectNext.visible=projectPrev.visible=materialNext.visible=tab==4;exchangeNext.visible=exchangePrev.visible=exchangeMode.visible=tab==5;showTabs();}).bounds(leftPos+164,topPos+4,124,18).build());
+  super.init();actions.clear();partnerButtons.clear();bankButtons.clear();tabs.clear();
+  String[] nav={"Обзор","Финансы","Энергетика","Поставки","Проекты","Биржа","Партнёры","Банк","Остров"};
+  for(int n=0;n<nav.length;n++){final int target=n;tabs.add(addRenderableWidget(Button.builder(Component.literal(nav[n]),b->{tab=target;showTabs();}).bounds(leftPos+304,topPos+8+n*25,84,21).build()));}
+  oreUpgrade=addRenderableWidget(Button.builder(Component.literal("Улучшить генератор"),b->send(11)).bounds(leftPos+12,topPos+210,276,20).build());
   String[] labels={"Лицензия","Улучшить сеть","Контракт","Взять кредит","Погасить долг","Награда квеста"};
   for(int i=0;i<labels.length;i++){final int a=i;actions.add(addRenderableWidget(Button.builder(Component.literal(labels[i]),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,a);}).bounds(leftPos+12+(i%2)*138,topPos+166+(i/2)*24,132,20).build()));actions.get(i).visible=tab==0;}
   supplyClaim=addRenderableWidget(Button.builder(Component.literal("Получить премию за поставку"),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,6);}).bounds(leftPos+12,topPos+200,276,22).build());
@@ -62,6 +71,7 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   if(tab==7&&bankButtons.size()==6){
    for(int i=0;i<6;i++)bankButtons.get(i).active=i<3?menu.value(1)==0:menu.value(1)>0&&menu.value(0)>0;
   }
+  int tier=Math.max(1,Math.min(5,(int)menu.value(CompanyMenu.ORE)));oreUpgrade.active=tier<5&&menu.value(0)>=OreProgression.COST[Math.min(4,tier)]&&menu.value(3)>=OreProgression.LICENSE[Math.min(4,tier)];
   super.render(g,x,y,t);
  }
  private int exchangePages(){return ((exchangeImport?TradeRules.IMPORTS.size():TradeRules.EXPORTS.size())+5)/6;}
@@ -69,9 +79,17 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   if(tab==2&&(key==262||key==263)){plan=Math.floorMod(plan+(key==262?1:-1),PowerGuide.PLANS.size());return true;}
   return super.keyPressed(key,scan,mods);
  }
- @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff20252b);}
+ @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff161d24);g.fill(leftPos+298,topPos,leftPos+imageWidth,topPos+imageHeight,0xff26323d);g.fill(leftPos,topPos,leftPos+298,topPos+3,0xff69b7e5);}
  @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY){
   g.drawString(font,title,12,8,0xffffff);
+  if(tab==8){
+   int tier=Math.max(1,Math.min(5,(int)menu.value(CompanyMenu.ORE)));
+   g.drawString(font,"Генератор ресурсов • уровень "+tier+" / 5",12,29,0xffe6be75);
+   String[] names={"Камень","Уголь","Медь","Железо","Редстоун","Золото","Лазурит","Кварц","Алмаз","Изумруд"};
+   for(int n=0;n<10;n++){int y=48+n*13;int weight=OreProgression.WEIGHTS[tier-1][n];g.drawString(font,names[n],12,y,0xffe6edf3);g.fill(96,y+1,222,y+8,0xff26323d);if(weight>0)g.fill(96,y+1,96+Math.max(1,weight*126/1000),y+8,0xff69b7e5);g.drawString(font,(weight/10.0)+"%",232,y,0xffa6b8c5);}
+   g.drawString(font,tier==5?"Максимальный уровень":"Следующий: "+OreProgression.COST[tier]+" мон. / L"+OreProgression.LICENSE[tier],12,190,0xffe6be75);
+   return;
+  }
   if(tab==7){
    long limit=menu.value(CompanyMenu.BANK);
    g.drawString(font,"Банк предприятия",12,31,0xffe6be75);
