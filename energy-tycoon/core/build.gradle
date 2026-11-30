@@ -3,7 +3,7 @@ group = 'io.github.miniezi'
 version = '0.1.0-alpha'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
- version = '21.1.249'
+ version = '21.1.248'
  runs { client { client() }; server { server(); programArgument '--nogui' } }
  mods { energy_tycoon { sourceSet sourceSets.main } }
 }
