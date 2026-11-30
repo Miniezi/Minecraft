@@ -29,7 +29,14 @@ public final class IslandProtection {
   }
  }
  public static void onUse(PlayerInteractEvent.RightClickBlock e){
-  if(e.getEntity() instanceof ServerPlayer p&&(!allowed(p,e.getPos())||(e.getFace()!=null&&!allowed(p,e.getPos().relative(e.getFace())) )))e.setCanceled(true);
+  if(!(e.getEntity() instanceof ServerPlayer p))return;
+  if(hubProtected(p,e.getPos())){
+   var state=p.level().getBlockState(e.getPos());
+   boolean publicTerminal=state.is(MarketRegistry.BLOCK.get())||state.is(MarketRegistry.COMPUTER.get())||state.is(MarketRegistry.RESEARCH.get());
+   if(!publicTerminal||!e.getItemStack().isEmpty())e.setCanceled(true);
+   return;
+  }
+  if(!allowed(p,e.getPos())||(e.getFace()!=null&&(!allowed(p,e.getPos().relative(e.getFace()))||hubProtected(p,e.getPos().relative(e.getFace())))))e.setCanceled(true);
  }
  public static void onAttack(AttackEntityEvent e){
   if(e.getEntity() instanceof ServerPlayer p&&(!allowed(p,e.getTarget().blockPosition())||hubProtected(p,e.getTarget().blockPosition())))e.setCanceled(true);
