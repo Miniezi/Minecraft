@@ -24,7 +24,7 @@ public final class IslandProtection {
    var d=WorldEconomy.get(p.server);
    if(d.skyblockEnabled()&&d.mode()!=WorldEconomy.Mode.UNSET&&!p.isCreative()){
     String id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getPlacedBlock().getBlock()).toString();
-    if(Equipment.required(id)>d.license(p.getUUID())){e.setCanceled(true);p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Недостаточная промышленная лицензия."));}
+    if(Equipment.required(id)>d.license(p.getUUID())||!d.technologyAllowed(p.getUUID(),id)){e.setCanceled(true);p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Нужна промышленная лицензия или исследование."));}
    }
   }
  }
