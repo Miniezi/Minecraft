@@ -6,5 +6,6 @@
   "block.energy_tycoon.company_computer": "Компьютер компании",
   "generator.energy_tycoon.skyblock": "Energy Tycoon — пустой мир",
   "block.energy_tycoon.fluid_import_terminal": "Импортёр жидкостей",
-  "block.energy_tycoon.fluid_export_terminal": "Экспортёр жидкостей"
+  "block.energy_tycoon.fluid_export_terminal": "Экспортёр жидкостей",
+  "block.energy_tycoon.research_center": "Центр исследований"
 }
