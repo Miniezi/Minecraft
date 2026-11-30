@@ -11,13 +11,15 @@ import net.minecraft.world.item.ItemStack;
 
 public final class MarketMenu extends AbstractContainerMenu {
     private final BlockPos pos;
-    private final int[] accountWords=new int[5];
+    private final int[] accountWords=new int[6];
     public long displayedBalance(){long v=0;for(int i=0;i<4;i++)v|=(long)accountWords[i]<<(16*i);return v;}
+    public int technologyMask(){return accountWords[5];}
     public int displayedLicense(){return accountWords[4];}
     private int accountWord(Inventory inv,int index){
         if(!(inv.player instanceof ServerPlayer sp))return accountWords[index];
         var d=WorldEconomy.get(sp.server);
         if(d.mode()==WorldEconomy.Mode.UNSET)return 0;
+        if(index==5)return d.skyblockEnabled()?d.technologyMask(sp.getUUID()):65535;
         return index==4?d.license(sp.getUUID()):(int)(d.balance(sp.getUUID())>>>(index*16))&65535;
     }
     private final List<MarketCatalog.Offer> offers;
@@ -48,6 +50,7 @@ public final class MarketMenu extends AbstractContainerMenu {
         var data=WorldEconomy.get(sp.server);
         if(data.mode()==WorldEconomy.Mode.UNSET) return false;
         if(data.license(sp.getUUID())<Equipment.required(offer.id())){sp.sendSystemMessage(Component.literal("Нужна лицензия уровня "+Equipment.required(offer.id())));return false;}
+        if(!data.technologyAllowed(sp.getUUID(),offer.id())){sp.sendSystemMessage(Component.literal("Сначала изучите технологию в исследовательском центре."));return false;}
         long cost=Economy.cost(offer.price(),amount);
         // Deliver only if there is sufficient room in the normal inventory.
         int room=0;
