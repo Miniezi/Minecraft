@@ -9,16 +9,17 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 public final class IslandProtection {
  private IslandProtection(){}
+ private static boolean hubProtected(ServerPlayer p,BlockPos pos){return p.level().dimension()==Level.OVERWORLD&&WorldEconomy.get(p.server).skyblockEnabled()&&TradeHub.contains(pos)&&!p.hasPermissions(2);}
  private static boolean allowed(ServerPlayer player,BlockPos pos){
   if(player.level().dimension()!=Level.OVERWORLD||player.hasPermissions(2))return true;
   return WorldEconomy.get(player.server).canInteract(player.getUUID(),pos.getX(),pos.getZ());
  }
  public static void onBreak(BlockEvent.BreakEvent e){
-  if(e.getPlayer() instanceof ServerPlayer p&&!allowed(p,e.getPos()))e.setCanceled(true);
+  if(e.getPlayer() instanceof ServerPlayer p&&(!allowed(p,e.getPos())||hubProtected(p,e.getPos())))e.setCanceled(true);
  }
  public static void onPlace(BlockEvent.EntityPlaceEvent e){
   if(e.getEntity() instanceof ServerPlayer p){
-   if(!allowed(p,e.getPos())){e.setCanceled(true);return;}
+   if(!allowed(p,e.getPos())||hubProtected(p,e.getPos())){e.setCanceled(true);return;}
    var d=WorldEconomy.get(p.server);
    if(d.skyblockEnabled()&&d.mode()!=WorldEconomy.Mode.UNSET&&!p.isCreative()){
     String id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getPlacedBlock().getBlock()).toString();
