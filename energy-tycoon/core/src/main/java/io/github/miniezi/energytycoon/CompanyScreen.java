@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  private int tab=0,peerIndex=0;
- private Button oreUpgrade;
+ private Button oreUpgrade,megaStart,megaClaim;
  private final java.util.List<Button> rushButtons=new java.util.ArrayList<>();
  private final java.util.List<Button> researchButtons=new java.util.ArrayList<>();
  private final java.util.List<Button> tabs=new java.util.ArrayList<>();
@@ -20,6 +20,7 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   if(oreUpgrade!=null)oreUpgrade.visible=tab==8;
   for(var b:researchButtons)b.visible=tab==9;
   for(var b:rushButtons)b.visible=tab==11;
+  megaStart.visible=megaClaim.visible=tab==12;
   for(var a:actions)a.visible=tab==0;
   supplyClaim.visible=tab==3;projectNext.visible=projectPrev.visible=materialNext.visible=tab==4;
   exchangeNext.visible=exchangePrev.visible=exchangeMode.visible=tab==5;
@@ -35,8 +36,8 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  public CompanyScreen(CompanyMenu m,Inventory i,Component t){super(m,i,t);imageWidth=396;imageHeight=244;}
  @Override protected void init(){
   super.init();actions.clear();partnerButtons.clear();bankButtons.clear();tabs.clear();researchButtons.clear();rushButtons.clear();
-  String[] nav={"Обзор","Финансы","Энергетика","Поставки","Проекты","Биржа","Партнёры","Банк","Остров","Развитие","Рынок","Заказы"};
-  for(int n=0;n<nav.length;n++){final int target=n;tabs.add(addRenderableWidget(Button.builder(Component.literal(nav[n]),b->{tab=target;showTabs();}).bounds(leftPos+304,topPos+5+n*19,84,18).build()));}
+  String[] nav={"Обзор","Финансы","Энергетика","Поставки","Проекты","Биржа","Партнёры","Банк","Остров","Развитие","Рынок","Заказы","Мегапроекты"};
+  for(int n=0;n<nav.length;n++){final int target=n;tabs.add(addRenderableWidget(Button.builder(Component.literal(nav[n]),b->{tab=target;showTabs();}).bounds(leftPos+304,topPos+5+n*18,84,17).build()));}
   oreUpgrade=addRenderableWidget(Button.builder(Component.literal("Улучшить генератор"),b->send(11)).bounds(leftPos+12,topPos+210,276,20).build());
   for(int n=0;n<3;n++){final int op=12+n;researchButtons.add(addRenderableWidget(Button.builder(Component.literal("Улучшить"),b->send(op)).bounds(leftPos+202,topPos+67+n*65,86,20).build()));}
   String[] rushActions={"Принять заказ","Получить премию","Отказаться"};
@@ -60,6 +61,8 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   String[] bank={"Кредит 25%","Кредит 50%","Кредит 100%","Погасить 100","Погасить 1000","Погасить всё"};
   int[] ids={7,8,3,9,10,4};
   for(int n=0;n<bank.length;n++){final int op=ids[n];bankButtons.add(addRenderableWidget(Button.builder(Component.literal(bank[n]),b->send(op)).bounds(leftPos+12+(n%2)*138,topPos+140+(n/2)*27,132,22).build()));}
+  megaStart=addRenderableWidget(Button.builder(Component.literal("Начать проект"),b->send(18)).bounds(leftPos+12,topPos+210,132,22).build());
+  megaClaim=addRenderableWidget(Button.builder(Component.literal("Получить премию"),b->send(19)).bounds(leftPos+156,topPos+210,132,22).build());
   showTabs();
  }
  @Override public void render(GuiGraphics g,int x,int y,float t){
@@ -86,6 +89,9 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   rushButtons.get(0).active=menu.value(CompanyMenu.ORE+13)==1;
   rushButtons.get(1).active=valid&&menu.value(10)<menu.value(CompanyMenu.ORE+11)&&menu.value(CompanyMenu.ORE+10)>=RushContracts.ORDERS.get(active).amount();
   rushButtons.get(2).active=valid;
+  int mi=(int)menu.value(CompanyMenu.ORE+14);boolean ma=menu.value(CompanyMenu.ORE+15)==1;
+  megaStart.active=false;megaClaim.active=false;
+  if(mi>=0&&mi<MegaProjects.ALL.size()){var mp=MegaProjects.ALL.get(mi);megaStart.active=!ma&&menu.value(3)>=mp.license()&&Technology.unlocked((int)menu.value(CompanyMenu.ORE+19),mp.tech());megaClaim.active=ma&&menu.value(CompanyMenu.ORE+16)>=mp.energy()&&menu.value(CompanyMenu.ORE+17)>=mp.items()&&menu.value(CompanyMenu.ORE+18)>=mp.mb();}
   super.render(g,x,y,t);
  }
  private int exchangePages(){return ((exchangeImport?TradeRules.IMPORTS.size():TradeRules.EXPORTS.size())+5)/6;}
@@ -96,6 +102,19 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff161d24);g.fill(leftPos+298,topPos,leftPos+imageWidth,topPos+imageHeight,0xff26323d);g.fill(leftPos,topPos,leftPos+298,topPos+3,0xff69b7e5);}
  @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY){
   g.drawString(font,title,12,8,0xffffff);
+  if(tab==12){
+   int n=(int)menu.value(CompanyMenu.ORE+14);
+   g.drawString(font,"Государственные мегапроекты",12,29,0xff69b7e5);
+   if(n>=MegaProjects.ALL.size()){g.drawString(font,"Все мегапроекты завершены!",12,65,0xff79d4a3);return;}
+   var p=MegaProjects.ALL.get(n);
+   g.drawString(font,font.plainSubstrByWidth(p.name(),276),12,48,0xffe6edf3);
+   g.drawString(font,"Премия: "+p.reward()+" мон. / L"+p.license(),12,62,0xffe6be75);
+   String[] names={"Продажа электроэнергии",p.item(),p.chemical()};
+   long[] values={menu.value(CompanyMenu.ORE+16),menu.value(CompanyMenu.ORE+17),menu.value(CompanyMenu.ORE+18)};
+   long[] goals={p.energy(),p.items(),p.mb()};
+   for(int i=0;i<3;i++){int y=81+i*39;g.drawString(font,font.plainSubstrByWidth(names[i],276),12,y,0xffe6edf3);g.drawString(font,values[i]+" / "+goals[i]+(i==0?" FE":i==1?" шт.":" mB"),12,y+11,0xffa6b8c5);g.fill(12,y+23,288,y+30,0xff26323d);g.fill(12,y+23,12+(int)(276.0*Math.min(values[i],goals[i])/goals[i]),y+30,0xff69b7e5);}
+   g.drawString(font,menu.value(CompanyMenu.ORE+15)==1?"Проект активен":"Нужно начать проект",12,198,0xffe6be75);return;
+  }
   if(tab==11){
    int active=(int)menu.value(CompanyMenu.ORE+8)-1,offer=(int)menu.value(CompanyMenu.ORE+9)-1;
    int index=active>=0?active:offer;
