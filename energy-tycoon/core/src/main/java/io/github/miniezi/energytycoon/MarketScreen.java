@@ -12,7 +12,7 @@ public final class MarketScreen extends AbstractContainerScreen<MarketMenu> {
     private EditBox search;
     private int page;
     private MarketCategory category=MarketCategory.START;
-    private final java.util.Map<Button,Integer> purchaseButtons=new java.util.HashMap<>();
+    private final java.util.Map<Button,String> purchaseButtons=new java.util.HashMap<>();
     public MarketScreen(MarketMenu menu,Inventory inventory,Component title) { super(menu,inventory,title); imageWidth=300;imageHeight=248; }
     private List<Integer> filtered() {
         var result=new ArrayList<Integer>();
@@ -45,7 +45,7 @@ public final class MarketScreen extends AbstractContainerScreen<MarketMenu> {
                 int action=i*3+j;
                 String label=new String[]{"1","16","64"}[j];
                 var button=addRenderableWidget(Button.builder(Component.literal(label),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);}).bounds(leftPos+194+j*33,y,32,18).build());
-                rows.add(button);purchaseButtons.put(button,Equipment.required(o.id()));
+                rows.add(button);purchaseButtons.put(button,o.id());
             }
         }
         rows.add(addRenderableWidget(Button.builder(Component.literal("<"),b->{page=Math.max(0,page-1);rebuild();}).bounds(leftPos+8,topPos+214,40,18).build()));
@@ -62,11 +62,11 @@ public final class MarketScreen extends AbstractContainerScreen<MarketMenu> {
             g.renderItem(new net.minecraft.world.item.ItemStack(o.item()),8,yy);
             String name=font.plainSubstrByWidth(o.item().getDescription().getString(),158);
             g.drawString(font,name,28,yy+1,0xffffff);
-            g.drawString(font,o.price()+" / шт. | L"+Equipment.required(o.id()),28,yy+11,Equipment.required(o.id())>menu.displayedLicense()?0xff7777:0xffd080);
+            g.drawString(font,Technology.allowed(menu.technologyMask(),o.id())?o.price()+" / шт. | L"+Equipment.required(o.id()):"Требуется исследование",28,yy+11,!Technology.allowed(menu.technologyMask(),o.id())||Equipment.required(o.id())>menu.displayedLicense()?0xffff7777:0xffffd080);
         }
         g.drawString(font,(page+1)+" / "+Math.max(1,(indices.size()+5)/6),125,220,0xffffff);
     }
-    @Override public void render(GuiGraphics g,int x,int y,float partial) { purchaseButtons.forEach((b,required)->b.active=required<=menu.displayedLicense());super.render(g,x,y,partial); }
+    @Override public void render(GuiGraphics g,int x,int y,float partial) { purchaseButtons.forEach((b,required)->b.active=Equipment.required(required)<=menu.displayedLicense()&&Technology.allowed(menu.technologyMask(),required));super.render(g,x,y,partial); }
     @Override public boolean keyPressed(int key,int scan,int mods) {
         if(search!=null&&search.isFocused()&&key!=256) { search.keyPressed(key,scan,mods); return true; }
         return super.keyPressed(key,scan,mods);
