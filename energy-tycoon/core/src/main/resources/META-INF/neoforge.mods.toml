@@ -21,3 +21,10 @@ side="BOTH"
 
 [[mixins]]
 config="energy_tycoon.mixins.json"
+
+[[dependencies.energy_tycoon]]
+modId="mekanism"
+type="required"
+versionRange="[10.7,10.8)"
+ordering="AFTER"
+side="BOTH"
