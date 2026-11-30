@@ -60,17 +60,17 @@ public final class IndustryScreen extends AbstractContainerScreen<IndustryMenu>{
    if(kind()==1){var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(IndustryEntity.IMPORTS.get(n)));g.renderItem(new ItemStack(item),16,56);}
    else{g.fill(16,54,30,75,0xff286987);g.fill(19,61,27,73,0xff68c6e8);}
    g.drawString(font,"Выбрано: "+font.plainSubstrByWidth(name(n),200),38,54,0xffe6edf3);
-   g.drawString(font,price(n)+" мон. / "+(kind()==3?"1000 mB":"шт.")+" | "+(kind()==3?"4000 mB/t":"16 шт./t"),38,69,0xff92b7cc);
+   g.drawString(font,price(n)+" мон. / "+(kind()==3?"1000 mB":"шт.")+" | "+(menu.value(13)+(kind()==3?" mB/t":" шт./t")),38,69,0xff92b7cc);
    g.drawString(font,"Ресурсы  "+(page+1)+"/"+pages(),110,96,0xffa6b8c5);
    g.drawString(font,"Расход сегодня: "+menu.value(9)+" мон.",16,170,0xfff0ce84);
   }else if(kind()==4){
    g.drawString(font,"Приём жидкости из труб",16,54,0xff9ed5e4);
-   g.drawString(font,"До 4000 mB/t | партии по 1000 mB",16,69,0xffa6b8c5);
+   g.drawString(font,"До "+menu.value(13)+" mB/t | партии по 1000 mB",16,69,0xffa6b8c5);
    int n=0;for(var p:FluidTrade.PRODUCTS){if(p.sell()==0)continue;int yy=95+n++*15;boolean ok=menu.value(10)>=p.license()&&BuiltInRegistries.FLUID.get(ResourceLocation.parse(p.id()))!=net.minecraft.world.level.material.Fluids.EMPTY;
     g.drawString(font,p.name(),16,yy,ok?0xffe6edf3:0xff87919a);g.drawString(font,p.sell()+" мон./ведро",202,yy,0xfff0ce84);}
   }else if(kind()==0){
    g.drawString(font,"Лимит: "+menu.value(5)+" FE/t",16,54,0xffe6edf3);g.drawString(font,"Текущая мощность: "+menu.value(6)+" FE/t",16,69,0xff79d4a3);
    g.drawString(font,"Продано: "+menu.value(4)+" FE",16,104,0xffe6edf3);g.drawString(font,"100 000 FE = 1 монета",16,122,0xfff0ce84);
-  }else{g.drawString(font,"Приём продукции из труб",16,54,0xffe6edf3);g.drawString(font,"До 16 шт./t",16,69,0xffa6b8c5);g.drawString(font,"Цены изменяются по объёму продаж.",16,106,0xffe6edf3);}
+  }else{g.drawString(font,"Приём продукции из труб",16,54,0xffe6edf3);g.drawString(font,"До "+menu.value(13)+" шт./t",16,69,0xffa6b8c5);g.drawString(font,"Цены изменяются по объёму продаж.",16,106,0xffe6edf3);}
  }
 }
