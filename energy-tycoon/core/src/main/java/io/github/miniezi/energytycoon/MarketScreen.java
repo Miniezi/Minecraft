@@ -11,9 +11,9 @@ import net.minecraft.world.entity.player.Inventory;
 public final class MarketScreen extends AbstractContainerScreen<MarketMenu> {
     private EditBox search;
     private int page;
-    private MarketCategory category=MarketCategory.ALL;
+    private MarketCategory category=MarketCategory.START;
     private final java.util.Map<Button,Integer> purchaseButtons=new java.util.HashMap<>();
-    public MarketScreen(MarketMenu menu,Inventory inventory,Component title) { super(menu,inventory,title); imageWidth=300;imageHeight=242; }
+    public MarketScreen(MarketMenu menu,Inventory inventory,Component title) { super(menu,inventory,title); imageWidth=300;imageHeight=248; }
     private List<Integer> filtered() {
         var result=new ArrayList<Integer>();
         String q=search==null?"":search.getValue().toLowerCase(Locale.ROOT);
@@ -49,11 +49,11 @@ public final class MarketScreen extends AbstractContainerScreen<MarketMenu> {
             }
         }
         rows.add(addRenderableWidget(Button.builder(Component.literal("<"),b->{page=Math.max(0,page-1);rebuild();}).bounds(leftPos+8,topPos+214,40,18).build()));
-        rows.add(addRenderableWidget(Button.builder(Component.literal(">"),b->{page=Math.min(max,page+1);rebuild();}).bounds(leftPos+252,topPos+174,40,18).build()));
+        rows.add(addRenderableWidget(Button.builder(Component.literal(">"),b->{page=Math.min(max,page+1);rebuild();}).bounds(leftPos+252,topPos+214,40,18).build()));
     }
-    @Override protected void renderBg(GuiGraphics g,float partial,int x,int y) { g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff20252b); }
+    @Override protected void renderBg(GuiGraphics g,float partial,int x,int y) { g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff161d24);g.fill(leftPos,topPos,leftPos+imageWidth,topPos+3,0xff69b7e5);for(int row=0;row<6;row++)g.fill(leftPos+5,topPos+67+row*22,leftPos+295,topPos+88+row*22,row%2==0?0xff26323d:0xff202a33); }
     @Override protected void renderLabels(GuiGraphics g,int x,int y) {
-        g.drawString(font,title,8,7,0xffffff);
+        g.drawString(font,"Промышленный рынок",8,7,0xffe6edf3);
         g.drawString(font,"Баланс: "+menu.displayedBalance(),145,49,0xffd080);
         var indices=filtered();
         for(int row=0;row<6&&page*6+row<indices.size();row++) {
