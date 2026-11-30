@@ -4,5 +4,7 @@
   "block.energy_tycoon.export_terminal": "Export terminal",
   "block.energy_tycoon.import_terminal": "Import terminal",
   "block.energy_tycoon.company_computer": "Company computer",
-  "generator.energy_tycoon.skyblock": "Energy Tycoon — Void world"
+  "generator.energy_tycoon.skyblock": "Energy Tycoon — Void world",
+  "block.energy_tycoon.fluid_import_terminal": "Fluid Import Terminal",
+  "block.energy_tycoon.fluid_export_terminal": "Fluid Export Terminal"
 }
