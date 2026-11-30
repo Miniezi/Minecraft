@@ -37,9 +37,9 @@ public final class ResearchScreen extends AbstractContainerScreen<ResearchMenu>{
   int yy=149;for(int n=0;n<Technology.NODES.size();n++)if((tech.prerequisites()&Technology.bit(n))!=0){g.drawString(font,font.plainSubstrByWidth(Technology.NODES.get(n).name(),136),166,yy,Technology.unlocked(menu.mask(),n)?0xff79d4a3:0xffdc9e72);yy+=13;}
   g.drawString(font,"Fe: "+Technology.IRON[selected]+" / Cu: "+Technology.COPPER[selected],166,181,0xffe6be75);
   g.drawString(font,"Баланс: "+menu.balance(),166,195,0xffe6be75);
-  g.drawString(font,"FE: "+Technology.FE[selected],166,209,0xff69b7e5);
+  g.drawString(font,"Потребление FE: "+Technology.FE[selected],166,209,0xff69b7e5);
   g.drawString(font,"Время: "+Technology.SECONDS[selected]+" с",166,222,0xffa6b8c5);
-  if(menu.active()>=0){g.drawString(font,"Осталось: "+menu.seconds()+" с",166,238,0xff79d4a3);g.drawString(font,"FE: "+menu.energyLeft(),166,251,0xff79d4a3);}
+  if(menu.active()>=0){g.drawString(font,"Осталось: "+menu.seconds()+" с",166,238,0xff79d4a3);g.drawString(font,"Нужно подать FE: "+menu.energyLeft(),166,251,0xff79d4a3);}
   g.drawString(font,"Один проект на компанию",8,260,0xffa6b8c5);
   if(menu.active()>=0)g.drawString(font,font.plainSubstrByWidth(Technology.NODES.get(menu.active()).name(),146),8,276,0xff69b7e5);
  }
