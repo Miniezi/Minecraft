@@ -9,7 +9,7 @@ public final class QuickCommands {
   var root=d.getRoot().getChild("etcore");
   d.register(Commands.literal("island").executes(c->{
    var p=c.getSource().getPlayerOrException();var data=WorldEconomy.get(p.server);
-   if(!data.skyblockEnabled()||data.island(p.getUUID())<0||!IslandBootstrap.join(p)){c.getSource().sendFailure(Component.literal("Остров недоступен."));return 0;}return 1;
+   if(!data.skyblockEnabled()||!IslandBootstrap.join(p)){c.getSource().sendFailure(Component.literal("Остров недоступен."));return 0;}return 1;
   }));
   d.register(Commands.literal("hub").executes(c->TradeHub.visit(c.getSource().getPlayerOrException())?1:0));
   for(String name:new String[]{"balance","company","business","firm","trade"}){
