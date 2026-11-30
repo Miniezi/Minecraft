@@ -18,13 +18,9 @@ public final class StarterIsland {
    int radius=7+y;
    for(int x=-radius;x<=radius;x++)for(int z=-radius;z<=radius;z++){
     if(x*x+z*z>radius*radius+radius)continue;
-    int h=Math.floorMod(x*73+z*131+c.x()+c.z(),7);
+    int h=Math.floorMod(x*73+z*131,7);
     var b=y==0?Blocks.GRASS_BLOCK:y>=-2?Blocks.DIRT:h==0?Blocks.COBBLESTONE:h==1?Blocks.ANDESITE:Blocks.STONE;
-    // Identical resource blocks and volume: styles only permute their positions.
-    if(y==0&&style!=IslandStyle.CLASSIC&&Math.abs(x)>=5&&Math.abs(z)<=2){
-     int sx=z,sz=x;
-     set(l,c,sx,y,sz,b.defaultBlockState());
-    }else set(l,c,x,y,z,b.defaultBlockState());
+    set(l,c,x,y,z,b.defaultBlockState());
    }
   }
   for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)set(l,c,x,0,z,Blocks.COBBLESTONE.defaultBlockState());
