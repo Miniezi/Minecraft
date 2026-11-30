@@ -58,24 +58,6 @@ public final class WorldEconomy extends SavedData {
     public void cycleReserve(UUID id){importReserve.putInt(key(id),ImportPolicy.cycle(reserveIndex(id),ImportPolicy.RESERVES.length));setDirty();}
     public void cycleBudget(UUID id){importBudget.putInt(key(id),ImportPolicy.cycle(budgetIndex(id),ImportPolicy.BUDGETS.length));setDirty();}
     public long importSpent(UUID id){var row=importLedger.getCompound(key(id));return row.getLong("day")==currentDay?row.getLong("spent"):0;}
-    private CompoundTag insurance=new CompoundTag();
-    private CompoundTag policy(UUID id){return insurance.getCompound(key(id));}
-    public int insurancePlan(UUID id){var r=policy(id);return r.contains("plan")&&currentDay<r.getLong("end")?r.getInt("plan"):-1;}
-    public long insuranceEnd(UUID id){return policy(id).getLong("end");}
-    public long insurancePaid(UUID id){return policy(id).getLong("paid");}
-    public boolean insure(UUID id,int n){
-        if(!skyblockEnabled||mode==Mode.UNSET||n<0||n>=MarketInsurance.PLANS.size()||insurancePlan(id)>=0)return false;
-        if(MarketEvents.EVENTS.get(MarketEvents.index(currentDay)).percent()<100)return false;
-        var p=MarketInsurance.PLANS.get(n);if(license(id)<p.license()||!debit(id,p.premium()))return false;
-        var r=new CompoundTag();r.putInt("plan",n);r.putLong("end",currentDay+MarketInsurance.DAYS);insurance.put(key(id),r);setDirty();return true;
-    }
-    public void insureExport(UUID id,String item,int count,long nominal){
-        int n=insurancePlan(id);if(n<0||n>=MarketInsurance.PLANS.size())return;
-        var p=MarketInsurance.PLANS.get(n);var r=policy(id);
-        long amount=MarketInsurance.compensation(nominal,MarketEvents.quote(item,nominal,currentDay),count,Math.max(0,p.cap()-r.getLong("paid")));
-        if(amount<=0||balance(id)>Long.MAX_VALUE-amount)return;
-        credit(id,amount);r.putLong("paid",r.getLong("paid")+amount);insurance.put(key(id),r);setDirty();
-    }
     private CompoundTag mega=new CompoundTag();
     private CompoundTag megaRow(UUID id){return mega.getCompound(key(id));}
     public int megaIndex(UUID id){return Math.max(0,Math.min(MegaProjects.ALL.size(),megaRow(id).getInt("index")));}
@@ -467,7 +449,6 @@ public final class WorldEconomy extends SavedData {
         data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.history=tag.getCompound("history").copy();data.resourceOffers=tag.getCompound("resourceOffers").copy();data.merchantPurchases=tag.getCompound("merchantPurchases").copy();data.supplyIndex=tag.getCompound("supplyIndex").copy();data.supplyDelivered=tag.getCompound("supplyDelivered").copy();data.exportedItems=tag.getCompound("exportedItems").copy();data.importedItems=tag.getCompound("importedItems").copy();data.importReserve=tag.getCompound("importReserve").copy();data.importBudget=tag.getCompound("importBudget").copy();data.importLedger=tag.getCompound("importLedger").copy();data.access=tag.getCompound("access").copy();data.orders=tag.getCompound("orders").copy();data.income=tag.getCompound("income").copy();data.expenses=tag.getCompound("expenses").copy();data.names=tag.getCompound("names").copy();data.partners=tag.getCompound("partners").copy();data.invitations=tag.getCompound("invitations").copy();data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
         data.research=tag.getCompound("research").copy();data.land=tag.getCompound("land").copy();
         data.exchangeLots=tag.getCompound("exchangeLots").copy();
-        data.insurance=tag.getCompound("insurance").copy();
         data.mega=tag.getCompound("mega").copy();
         data.bulkTrade=tag.getCompound("bulkTrade").copy();
         data.technologies=tag.getCompound("technologies").copy();data.researchProjects=tag.getCompound("researchProjects").copy();
@@ -483,7 +464,6 @@ public final class WorldEconomy extends SavedData {
         tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("history",history.copy());tag.put("resourceOffers",resourceOffers.copy());tag.put("merchantPurchases",merchantPurchases.copy());tag.put("supplyIndex",supplyIndex.copy());tag.put("supplyDelivered",supplyDelivered.copy());tag.put("exportedItems",exportedItems.copy());tag.put("importedItems",importedItems.copy());tag.put("importReserve",importReserve.copy());tag.put("importBudget",importBudget.copy());tag.put("importLedger",importLedger.copy());tag.put("access",access.copy());tag.put("orders",orders.copy());tag.put("income",income.copy());tag.put("expenses",expenses.copy());tag.put("names",names.copy());tag.put("partners",partners.copy());tag.put("invitations",invitations.copy());tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
         tag.put("research",research.copy());tag.put("land",land.copy());
         tag.put("exchangeLots",exchangeLots.copy());
-        tag.put("insurance",insurance.copy());
         tag.put("mega",mega.copy());
         tag.put("bulkTrade",bulkTrade.copy());
         tag.put("technologies",technologies.copy());tag.put("researchProjects",researchProjects.copy());
