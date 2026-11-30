@@ -12,13 +12,15 @@ public final class Technology {
  new Node("Глубокая переработка","Химическое обогащение и очистка руд",22000,3,4),
  new Node("Ядерные реакторы","Деление и реакторы Extreme Reactors",120000,4,16|32),
  new Node("Термоядерный синтез","Термоядерные реакторы и лазерный запуск",1200000,5,64),
- new Node("Цифровая автоматизация","AE2: сети, хранение и автокрафт",8000,2,2));
+ new Node("Цифровая автоматизация","AE2: сети, хранение и автокрафт",8000,2,2|512),
+ new Node("Промышленное хранение","Складские ящики, контроллеры, уплотнение и жидкости",1200,1,2));
  public static int bit(int n){return 1<<n;}
  public static boolean unlocked(int mask,int n){return n<0||(mask&bit(n))!=0;}
  public static boolean allowed(int mask,String id){return unlocked(mask,required(id));}
  public static int required(String id){
   int colon=id.indexOf(':');if(colon<0)return -1;String mod=id.substring(0,colon),p=id.substring(colon+1);
   if(mod.equals("bigreactors")||mod.equals("extremereactors"))return p.contains("turbine")?4:6;
+  if(mod.equals("functionalstorage"))return 9;
   if(mod.equals("ae2"))return p.contains("quartz")||p.equals("certus_quartz_crystal")||p.equals("certus_quartz_dust")?-1:8;
   if(mod.equals("mekanismgenerators")){
    if(p.contains("fusion")||p.contains("laser_focus")||p.contains("tritium")||p.contains("dt_fuel")||p.contains("deuterium"))return 7;
