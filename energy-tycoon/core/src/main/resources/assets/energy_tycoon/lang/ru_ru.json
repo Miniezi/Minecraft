@@ -9,5 +9,7 @@
   "block.energy_tycoon.fluid_export_terminal": "Экспортёр жидкостей",
   "block.energy_tycoon.research_center": "Центр исследований",
   "block.energy_tycoon.research_power_terminal": "Терминал питания лаборатории",
-  "block.energy_tycoon.exchange_terminal": "Терминал биржи"
+  "block.energy_tycoon.exchange_terminal": "Терминал биржи",
+  "block.energy_tycoon.chemical_import_terminal": "Импорт химикатов",
+  "block.energy_tycoon.chemical_export_terminal": "Экспорт химикатов"
 }
