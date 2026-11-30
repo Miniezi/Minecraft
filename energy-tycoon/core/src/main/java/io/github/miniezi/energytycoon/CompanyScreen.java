@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  private int tab=0,peerIndex=0;
  private Button oreUpgrade,megaStart,megaClaim;
+ private final java.util.List<Button> insuranceButtons=new java.util.ArrayList<>();
  private final java.util.List<Button> rushButtons=new java.util.ArrayList<>();
  private final java.util.List<Button> researchButtons=new java.util.ArrayList<>();
  private final java.util.List<Button> tabs=new java.util.ArrayList<>();
@@ -21,6 +22,7 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   for(var b:researchButtons)b.visible=tab==9;
   for(var b:rushButtons)b.visible=tab==11;
   megaStart.visible=megaClaim.visible=tab==12;
+  for(var b:insuranceButtons)b.visible=tab==13;
   for(var a:actions)a.visible=tab==0;
   supplyClaim.visible=tab==3;projectNext.visible=projectPrev.visible=materialNext.visible=tab==4;
   exchangeNext.visible=exchangePrev.visible=exchangeMode.visible=tab==5;
@@ -35,9 +37,9 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  private final java.util.List<Button> actions=new java.util.ArrayList<>();
  public CompanyScreen(CompanyMenu m,Inventory i,Component t){super(m,i,t);imageWidth=396;imageHeight=244;}
  @Override protected void init(){
-  super.init();actions.clear();partnerButtons.clear();bankButtons.clear();tabs.clear();researchButtons.clear();rushButtons.clear();
-  String[] nav={"Обзор","Финансы","Энергетика","Поставки","Проекты","Биржа","Партнёры","Банк","Остров","Развитие","Рынок","Заказы","Мегапроекты"};
-  for(int n=0;n<nav.length;n++){final int target=n;tabs.add(addRenderableWidget(Button.builder(Component.literal(nav[n]),b->{tab=target;showTabs();}).bounds(leftPos+304,topPos+5+n*18,84,17).build()));}
+  super.init();actions.clear();partnerButtons.clear();bankButtons.clear();tabs.clear();researchButtons.clear();rushButtons.clear();insuranceButtons.clear();
+  String[] nav={"Обзор","Финансы","Энергетика","Поставки","Проекты","Биржа","Партнёры","Банк","Остров","Развитие","Рынок","Заказы","Мегапроекты","Страхование"};
+  for(int n=0;n<nav.length;n++){final int target=n;tabs.add(addRenderableWidget(Button.builder(Component.literal(nav[n]),b->{tab=target;showTabs();}).bounds(leftPos+304,topPos+5+n*17,84,16).build()));}
   oreUpgrade=addRenderableWidget(Button.builder(Component.literal("Улучшить генератор"),b->send(11)).bounds(leftPos+12,topPos+210,276,20).build());
   for(int n=0;n<3;n++){final int op=12+n;researchButtons.add(addRenderableWidget(Button.builder(Component.literal("Улучшить"),b->send(op)).bounds(leftPos+202,topPos+67+n*65,86,20).build()));}
   String[] rushActions={"Принять заказ","Получить премию","Отказаться"};
@@ -63,6 +65,7 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   for(int n=0;n<bank.length;n++){final int op=ids[n];bankButtons.add(addRenderableWidget(Button.builder(Component.literal(bank[n]),b->send(op)).bounds(leftPos+12+(n%2)*138,topPos+140+(n/2)*27,132,22).build()));}
   megaStart=addRenderableWidget(Button.builder(Component.literal("Начать проект"),b->send(18)).bounds(leftPos+12,topPos+210,132,22).build());
   megaClaim=addRenderableWidget(Button.builder(Component.literal("Получить премию"),b->send(19)).bounds(leftPos+156,topPos+210,132,22).build());
+  for(int n=0;n<MarketInsurance.PLANS.size();n++){final int k=n;insuranceButtons.add(addRenderableWidget(Button.builder(Component.literal("Оформить"),b->send(20+k)).bounds(leftPos+204,topPos+85+n*40,84,20).build()));}
   showTabs();
  }
  @Override public void render(GuiGraphics g,int x,int y,float t){
@@ -92,6 +95,7 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
   int mi=(int)menu.value(CompanyMenu.ORE+14);boolean ma=menu.value(CompanyMenu.ORE+15)==1;
   megaStart.active=false;megaClaim.active=false;
   if(mi>=0&&mi<MegaProjects.ALL.size()){var mp=MegaProjects.ALL.get(mi);megaStart.active=!ma&&menu.value(3)>=mp.license()&&Technology.unlocked((int)menu.value(CompanyMenu.ORE+19),mp.tech());megaClaim.active=ma&&menu.value(CompanyMenu.ORE+16)>=mp.energy()&&menu.value(CompanyMenu.ORE+17)>=mp.items()&&menu.value(CompanyMenu.ORE+18)>=mp.mb();}
+  for(int n=0;n<insuranceButtons.size();n++){var p=MarketInsurance.PLANS.get(n);insuranceButtons.get(n).active=menu.value(CompanyMenu.ORE+20)==0&&menu.value(3)>=p.license()&&menu.value(0)>=p.premium()&&MarketEvents.EVENTS.get(MarketEvents.index(menu.value(10))).percent()>=100;}
   super.render(g,x,y,t);
  }
  private int exchangePages(){return ((exchangeImport?TradeRules.IMPORTS.size():TradeRules.EXPORTS.size())+5)/6;}
@@ -102,6 +106,15 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff161d24);g.fill(leftPos+298,topPos,leftPos+imageWidth,topPos+imageHeight,0xff26323d);g.fill(leftPos,topPos,leftPos+298,topPos+3,0xff69b7e5);}
  @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY){
   g.drawString(font,title,12,8,0xffffff);
+  if(tab==13){
+   g.drawString(font,"Страхование рыночных рисков",12,29,0xff69b7e5);
+   int active=(int)menu.value(CompanyMenu.ORE+20)-1;
+   g.drawString(font,active<0?"Нет действующего полиса":"Полис: "+MarketInsurance.PLANS.get(active).name(),12,45,0xffe6edf3);
+   g.drawString(font,active<0?"Срок: 18 суток":"Осталось суток: "+Math.max(0,menu.value(CompanyMenu.ORE+21)-menu.value(10)),12,59,0xffa6b8c5);
+   for(int n=0;n<MarketInsurance.PLANS.size();n++){var p=MarketInsurance.PLANS.get(n);int y=78+n*40;g.fill(10,y-2,290,y+35,0xff26323d);g.drawString(font,p.name()+" / L"+p.license(),16,y,0xffe6edf3);g.drawString(font,"Цена: "+p.premium()+" / лимит: "+p.cap(),16,y+13,0xffe6be75);}
+   g.drawString(font,"Компенсация: 50% потерь от события рынка",12,207,0xffa6b8c5);
+   g.drawString(font,"Выплачено: "+menu.value(CompanyMenu.ORE+22),12,221,0xff79d4a3);return;
+  }
   if(tab==12){
    int n=(int)menu.value(CompanyMenu.ORE+14);
    g.drawString(font,"Государственные мегапроекты",12,29,0xff69b7e5);
