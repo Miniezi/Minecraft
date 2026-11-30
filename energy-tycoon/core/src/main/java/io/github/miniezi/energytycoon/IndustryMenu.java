@@ -7,7 +7,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 public final class IndustryMenu extends AbstractContainerMenu {
- private final int[] words=new int[56];
+ private final int[] words=new int[60];
  private final BlockPos pos;
  private final IndustryEntity entity;
  public IndustryMenu(int id,Inventory inv){this(id,inv,null,null);}
