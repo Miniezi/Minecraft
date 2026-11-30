@@ -67,7 +67,7 @@ public final class IndustryScreen extends AbstractContainerScreen<IndustryMenu>{
    g.drawString(font,"Приём жидкости из труб",16,54,0xff9ed5e4);
    g.drawString(font,"До "+menu.value(13)+" mB/t | партии по 1000 mB",16,69,0xffa6b8c5);
    int n=0;for(var p:FluidTrade.PRODUCTS){if(p.sell()==0)continue;int yy=95+n++*15;boolean ok=menu.value(10)>=p.license()&&BuiltInRegistries.FLUID.get(ResourceLocation.parse(p.id()))!=net.minecraft.world.level.material.Fluids.EMPTY;
-    g.drawString(font,p.name(),16,yy,ok?0xffe6edf3:0xff87919a);g.drawString(font,p.sell()+" мон./ведро",202,yy,0xfff0ce84);}
+    g.drawString(font,p.name(),16,yy,ok?0xffe6edf3:0xff87919a);g.drawString(font,MarketEvents.quote(p.id(),p.sell(),menu.value(14))+" мон./ведро",202,yy,0xfff0ce84);}
   }else if(kind()==0){
    g.drawString(font,"Лимит: "+menu.value(5)+" FE/t",16,54,0xffe6edf3);g.drawString(font,"Текущая мощность: "+menu.value(6)+" FE/t",16,69,0xff79d4a3);
    g.drawString(font,"Продано: "+menu.value(4)+" FE",16,104,0xffe6edf3);g.drawString(font,"100 000 FE = 1 монета",16,122,0xfff0ce84);
