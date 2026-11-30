@@ -25,7 +25,7 @@ public final class IndustryEntity extends BlockEntity {
  public boolean budgetAction(UUID id,int action){if(!permitted(id)||(kind()!=1&&kind()!=3))return false;var d=data();if(action==5)d.cycleReserve(owner);else if(action==6)d.cycleBudget(owner);else return false;return true;}
  public boolean toggle(UUID id){if(!permitted(id))return false;enabled=!enabled;setChanged();return true;}
  public boolean select(UUID id,int n){if(!permitted(id)||kind()!=1||n<0||n>=IMPORTS.size())return false;String idName=IMPORTS.get(n);if(data().license(owner)<TradeRules.importLicense(idName)||net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(idName))==net.minecraft.world.item.Items.AIR)return false;selected=idName;setChanged();return true;}
- public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);case 11->fluidSelection;case 12->fluidMoved;default->0;};}
+ public long metric(UUID id,int n){if(!permitted(id))return 0;var d=data();return switch(n){case 0->kind();case 1->enabled?1:0;case 2->selection();case 3->d.balance(owner);case 4->d.totalEnergy(owner);case 5->Economy.gridLimit(d.tier(owner));case 6->d.recentPower(owner,((ServerLevel)level).getServer().overworld().getGameTime());case 7->d.reserveIndex(owner);case 8->d.budgetIndex(owner);case 9->d.importSpent(owner);case 10->d.license(owner);case 11->fluidSelection;case 12->fluidMoved;case 13->d.researchRate(owner,kind()>=3?1:0);default->0;};}
  public IndustryEntity(BlockPos p,BlockState s){super(IndustryRegistry.ENTITY.get(),p,s);}
  public void claim(UUID id){if(owner==null){owner=id;setChanged();}}
  private WorldEconomy data(){
@@ -47,7 +47,7 @@ public final class IndustryEntity extends BlockEntity {
   if(level==null||request<=0)return 0;
   long now=level.getGameTime();
   if(now!=tick){tick=now;moved=0;}
-  return Math.min(request,Math.max(0,16-moved));
+  return Math.min(request,Math.max(0,data().researchRate(owner,0)-moved));
  }
  public boolean selectFluid(UUID id,int n){
   if(!permitted(id)||kind()!=3||n<0||n>=FluidTrade.PRODUCTS.size())return false;
@@ -55,11 +55,11 @@ public final class IndustryEntity extends BlockEntity {
   fluidSelection=n;setChanged();return true;
  }
  private net.minecraft.world.level.material.Fluid fluid(FluidTrade.Product p){return net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse(p.id()));}
- private int remainingFluid(){if(level==null)return 0;long now=level.getGameTime();if(now!=fluidTick){fluidTick=now;fluidMoved=0;}return Math.max(0,FluidTrade.RATE-fluidMoved);}
+ private int remainingFluid(){if(level==null)return 0;long now=level.getGameTime();if(now!=fluidTick){fluidTick=now;fluidMoved=0;}return Math.max(0,data().researchRate(owner,1)-fluidMoved);}
  public final net.neoforged.neoforge.fluids.capability.IFluidHandler fluids=new net.neoforged.neoforge.fluids.capability.IFluidHandler(){
   public int getTanks(){return 1;}
-  public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank){return drain(FluidTrade.RATE,FluidAction.SIMULATE);}
-  public int getTankCapacity(int tank){return FluidTrade.RATE;}
+  public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank){return drain(getTankCapacity(tank),FluidAction.SIMULATE);}
+  public int getTankCapacity(int tank){return data()==null?FluidTrade.RATE:data().researchRate(owner,1);}
   public boolean isFluidValid(int tank,net.neoforged.neoforge.fluids.FluidStack stack){
    var d=data();if(kind()!=4||d==null||stack.isEmpty())return false;
    for(var p:FluidTrade.PRODUCTS)if(p.sell()>0&&d.license(owner)>=p.license()&&stack.getFluid()==fluid(p))return net.neoforged.neoforge.fluids.FluidStack.isSameFluidSameComponents(stack,new net.neoforged.neoforge.fluids.FluidStack(fluid(p),1));
