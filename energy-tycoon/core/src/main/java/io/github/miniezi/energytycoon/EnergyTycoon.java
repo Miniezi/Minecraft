@@ -77,5 +77,6 @@ public final class EnergyTycoon {
                 ctx.getSource().sendSuccess(() -> Component.literal("Баланс: " + balance), false);
                 return 1;
             })));
+        QuickCommands.register(event.getDispatcher());
     }
 }
