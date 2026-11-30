@@ -190,6 +190,22 @@ public final class WorldEconomy extends SavedData {
         if(kits.getBoolean(key(id)))return false;
         kits.putBoolean(key(id),true);setDirty();return true;
     }
+    private CompoundTag research=new CompoundTag(), land=new CompoundTag();
+    public int researchLevel(UUID id,int track){return Math.max(0,Math.min(3,research.getInt(key(id)+":"+track)));}
+    public int researchRate(UUID id,int track){return Research.TRACKS.get(track).rate(researchLevel(id,track));}
+    public boolean researchUpgrade(UUID id,int track){
+        if(track<0||track>=Research.TRACKS.size()||mode==Mode.UNSET)return false;
+        int n=researchLevel(id,track);var t=Research.TRACKS.get(track);
+        if(n>=3||license(id)<t.license()+n||!debit(id,t.cost(n)))return false;
+        research.putInt(key(id)+":"+track,n+1);setDirty();return true;
+    }
+    public int landLevel(UUID id){return Math.max(0,Math.min(3,land.getInt(key(id))));}
+    public int landRadius(UUID id){return Research.RADII[landLevel(id)];}
+    public boolean expandLand(UUID id){
+        int n=landLevel(id)+1;
+        if(!skyblockEnabled||island(id)<0||n>=Research.RADII.length||license(id)<n||!debit(id,Research.LAND_COST[n]))return false;
+        land.putInt(key(id),n);setDirty();return true;
+    }
     private CompoundTag oreLevels=new CompoundTag();
     public int oreLevel(UUID id){return Math.max(1,Math.min(5,oreLevels.getInt(key(id))));}
     public boolean upgradeOre(UUID id){
@@ -210,7 +226,10 @@ public final class WorldEconomy extends SavedData {
         int row=Math.floorDiv(z+IslandLayout.SPACING/2,IslandLayout.SPACING);
         if(col<0||col>=100||row<0||row>=100)return true;
         int index=row*100+col;
-        return index>=nextIsland||!IslandLayout.contains(index,x,z)||island(player)==index;
+        if(!skyblockEnabled)return true;
+        if(index>=nextIsland||island(player)!=index)return false;
+        var center=IslandLayout.center(index);int radius=landRadius(player);
+        return Math.abs((long)x-center.x())<=radius&&Math.abs((long)z-center.z())<=radius;
     }
     public int reserveIsland(UUID id){
         int old=island(id);if(old>=0)return old;
@@ -295,6 +314,7 @@ public final class WorldEconomy extends SavedData {
         data.balances = tag.getCompound("balances").copy();
         data.energy=tag.getCompound("energy").copy(); data.tiers=tag.getCompound("tiers").copy(); data.statistics=tag.getCompound("statistics").copy();
         data.licenses=tag.getCompound("licenses").copy();data.debts=tag.getCompound("debts").copy();data.contracts=tag.getCompound("contracts").copy();data.starts=tag.getCompound("starts").copy();data.volume=tag.getCompound("volume").copy();data.marketDay=tag.getLong("marketDay");data.history=tag.getCompound("history").copy();data.resourceOffers=tag.getCompound("resourceOffers").copy();data.merchantPurchases=tag.getCompound("merchantPurchases").copy();data.supplyIndex=tag.getCompound("supplyIndex").copy();data.supplyDelivered=tag.getCompound("supplyDelivered").copy();data.exportedItems=tag.getCompound("exportedItems").copy();data.importedItems=tag.getCompound("importedItems").copy();data.importReserve=tag.getCompound("importReserve").copy();data.importBudget=tag.getCompound("importBudget").copy();data.importLedger=tag.getCompound("importLedger").copy();data.access=tag.getCompound("access").copy();data.orders=tag.getCompound("orders").copy();data.income=tag.getCompound("income").copy();data.expenses=tag.getCompound("expenses").copy();data.names=tag.getCompound("names").copy();data.partners=tag.getCompound("partners").copy();data.invitations=tag.getCompound("invitations").copy();data.quests=tag.getCompound("quests").copy();data.kits=tag.getCompound("kits").copy();data.islands=tag.getCompound("islands").copy();data.nextIsland=tag.getInt("nextIsland");data.skyblockEnabled=tag.getBoolean("skyblockEnabled");
+        data.research=tag.getCompound("research").copy();data.land=tag.getCompound("land").copy();
         data.oreLevels=tag.getCompound("oreLevels").copy();
         return data;
     }
@@ -303,6 +323,7 @@ public final class WorldEconomy extends SavedData {
         tag.put("balances", balances.copy());
         tag.put("energy",energy.copy()); tag.put("tiers",tiers.copy()); tag.put("statistics",statistics.copy());
         tag.put("licenses",licenses.copy());tag.put("debts",debts.copy());tag.put("contracts",contracts.copy());tag.put("starts",starts.copy());tag.put("volume",volume.copy());tag.putLong("marketDay",marketDay);tag.put("history",history.copy());tag.put("resourceOffers",resourceOffers.copy());tag.put("merchantPurchases",merchantPurchases.copy());tag.put("supplyIndex",supplyIndex.copy());tag.put("supplyDelivered",supplyDelivered.copy());tag.put("exportedItems",exportedItems.copy());tag.put("importedItems",importedItems.copy());tag.put("importReserve",importReserve.copy());tag.put("importBudget",importBudget.copy());tag.put("importLedger",importLedger.copy());tag.put("access",access.copy());tag.put("orders",orders.copy());tag.put("income",income.copy());tag.put("expenses",expenses.copy());tag.put("names",names.copy());tag.put("partners",partners.copy());tag.put("invitations",invitations.copy());tag.put("quests",quests.copy());tag.put("kits",kits.copy());tag.put("islands",islands.copy());tag.putInt("nextIsland",nextIsland);tag.putBoolean("skyblockEnabled",skyblockEnabled);
+        tag.put("research",research.copy());tag.put("land",land.copy());
         tag.put("oreLevels",oreLevels.copy());
         return tag;
     }
