@@ -33,8 +33,8 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  public CompanyScreen(CompanyMenu m,Inventory i,Component t){super(m,i,t);imageWidth=396;imageHeight=244;}
  @Override protected void init(){
   super.init();actions.clear();partnerButtons.clear();bankButtons.clear();tabs.clear();researchButtons.clear();
-  String[] nav={"Обзор","Финансы","Энергетика","Поставки","Проекты","Биржа","Партнёры","Банк","Остров","Развитие"};
-  for(int n=0;n<nav.length;n++){final int target=n;tabs.add(addRenderableWidget(Button.builder(Component.literal(nav[n]),b->{tab=target;showTabs();}).bounds(leftPos+304,topPos+6+n*23,84,21).build()));}
+  String[] nav={"Обзор","Финансы","Энергетика","Поставки","Проекты","Биржа","Партнёры","Банк","Остров","Развитие","Рынок"};
+  for(int n=0;n<nav.length;n++){final int target=n;tabs.add(addRenderableWidget(Button.builder(Component.literal(nav[n]),b->{tab=target;showTabs();}).bounds(leftPos+304,topPos+5+n*21,84,20).build()));}
   oreUpgrade=addRenderableWidget(Button.builder(Component.literal("Улучшить генератор"),b->send(11)).bounds(leftPos+12,topPos+210,276,20).build());
   for(int n=0;n<3;n++){final int op=12+n;researchButtons.add(addRenderableWidget(Button.builder(Component.literal("Улучшить"),b->send(op)).bounds(leftPos+202,topPos+67+n*65,86,20).build()));}
   String[] labels={"Лицензия","Улучшить сеть","Контракт","Взять кредит","Погасить долг","Награда квеста"};
@@ -87,6 +87,23 @@ public final class CompanyScreen extends AbstractContainerScreen<CompanyMenu>{
  @Override protected void renderBg(GuiGraphics g,float t,int x,int y){g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff161d24);g.fill(leftPos+298,topPos,leftPos+imageWidth,topPos+imageHeight,0xff26323d);g.fill(leftPos,topPos,leftPos+298,topPos+3,0xff69b7e5);}
  @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY){
   g.drawString(font,title,12,8,0xffffff);
+  if(tab==10){
+   long day=menu.value(10);var e=MarketEvents.EVENTS.get(MarketEvents.index(day));
+   g.fill(10,26,290,99,0xff26323d);
+   g.drawString(font,"Текущая ситуация на рынке",16,33,0xff69b7e5);
+   g.drawString(font,e.name(),16,49,0xffe6edf3);
+   g.drawString(font,font.plainSubstrByWidth(e.description(),264),16,64,0xffe6be75);
+   g.drawString(font,"До смены: "+MarketEvents.daysLeft(day)+" суток",16,80,0xffa6b8c5);
+   g.drawString(font,"Репутация у торговцев",12,111,0xff69b7e5);
+   for(int n=0;n<MerchantCatalog.TYPES.size();n++){
+    int y=128+n*25;int p=(int)menu.value(CompanyMenu.ORE+4+n);int rank=MerchantReputation.rank(p);
+    g.fill(10,y-3,290,y+20,0xff26323d);
+    g.drawString(font,font.plainSubstrByWidth(MerchantCatalog.TYPES.get(n).name(),180),16,y,0xffe6edf3);
+    g.drawString(font,p+"/25",204,y,0xffe6be75);
+    g.drawString(font,MerchantReputation.TITLES[rank],16,y+11,0xffa6b8c5);
+    g.drawString(font,"-"+MerchantReputation.DISCOUNTS[rank]+"%",253,y+11,0xff79d4a3);
+   }return;
+  }
   if(tab==9){
    g.drawString(font,"Исследования и территория",12,29,0xff69b7e5);
    for(int n=0;n<2;n++){
