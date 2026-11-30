@@ -32,6 +32,7 @@ public final class IslandProtection {
   if(!(e.getEntity() instanceof ServerPlayer p))return;
   if(hubProtected(p,e.getPos())){
    var state=p.level().getBlockState(e.getPos());
+   if(state.is(MarketRegistry.EXCHANGE.get())&&!p.isShiftKeyDown())return;
    boolean publicTerminal=state.is(MarketRegistry.BLOCK.get())||state.is(MarketRegistry.COMPUTER.get())||state.is(MarketRegistry.RESEARCH.get());
    if(!publicTerminal||!e.getItemStack().isEmpty())e.setCanceled(true);
    return;
