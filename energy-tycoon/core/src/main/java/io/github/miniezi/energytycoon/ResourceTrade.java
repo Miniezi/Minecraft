@@ -11,7 +11,7 @@ public final class ResourceTrade {
  public static boolean execute(ServerPlayer seller,ServerPlayer buyer,String id,int count,long price){
   if(seller==buyer||seller.server!=buyer.server||count<1||count>64||price<1)return false;
   var d=WorldEconomy.get(seller.server);
-  if(d.mode()!=WorldEconomy.Mode.FREE_MARKET||!d.allied(seller.getUUID(),buyer.getUUID())||d.license(buyer.getUUID())<Equipment.required(id))return false;
+  if(d.mode()!=WorldEconomy.Mode.FREE_MARKET||!d.allied(seller.getUUID(),buyer.getUUID())||d.license(buyer.getUUID())<Equipment.required(id)||!d.technologyAllowed(buyer.getUUID(),id))return false;
   var location=ResourceLocation.tryParse(id);if(location==null)return false;
   Item item=BuiltInRegistries.ITEM.get(location);if(item==Items.AIR)return false;
   var sample=new ItemStack(item);
