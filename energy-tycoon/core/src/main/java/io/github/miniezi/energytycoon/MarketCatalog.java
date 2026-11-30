@@ -30,6 +30,6 @@ public final class MarketCatalog {
     }
     private static void add(List<Offer> result,String id,long price) {
         Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
-        if (item != Items.AIR) result.add(new Offer(id,price,item));
+        if (item != Items.AIR && !MerchantCatalog.exclusive(id)) result.add(new Offer(id,price,item));
     }
 }
