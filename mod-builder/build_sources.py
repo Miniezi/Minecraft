@@ -71,7 +71,17 @@ def main():
                 raise ValueError("Загрузите исходники одним ZIP или отдельными файлами.")
             source = work / "unpacked"
             with ZipFile(archives[0]) as archive:
-                archive.extractall(source)
+                for entry in archive.infolist():
+                    parts = Path(entry.filename.replace("\\", "/"))
+                    if parts.is_absolute() or ".." in parts.parts:
+                        raise ValueError("Недопустимый путь в ZIP.")
+                    target = source / parts
+                    if entry.filename.endswith(("/", "\\")):
+                        target.mkdir(parents=True, exist_ok=True)
+                    else:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        with archive.open(entry) as src, target.open("xb") as dst:
+                            shutil.copyfileobj(src, dst)
         wrappers = list(source.rglob("gradlew"))
         if len(wrappers) == 1 and any(wrappers[0].parent.glob("build.gradle*")):
             jar = build(wrappers[0].parent, work / "result", "1.21.1", "NeoForge", print)
