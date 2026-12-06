@@ -24,25 +24,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Собрать мод
-        env:
-          MC_VERSION: '1.21.1'
-          LOADER: NeoForge
-        run: |
-          shopt -s nullglob nocaseglob
-          archives=(mod-sources/*.zip)
-          if (( ${#archives[@]} == 1 )); then
-            export SOURCE="${archives[0]}"
-          elif (( ${#archives[@]} == 0 )) && [[ -f mod-sources/gradlew ]]; then
-            export SOURCE=mod-sources
-          else
-            echo "::error::Загрузите один ZIP с Gradle-проектом в mod-sources или положите gradlew и проект непосредственно в эту папку."
-            exit 1
-          fi
-          python3 mod-builder/online.py
-          jars=("$RUNNER_TEMP"/mod-result/*/*.jar)
-          [[ ${#jars[@]} == 1 ]]
-          cp -- "${jars[0]}" "$RUNNER_TEMP/mod.jar"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Собрать мод из исходника
+        run: python3 mod-builder/build_sources.py
       - uses: actions/upload-artifact@v4
         with:
           name: compiled-mod
