@@ -1,9 +1,7 @@
 # Minecraft
-Minecraft
 
-## Сборка для Minecraft 1.21.1 · NeoForge
+## NeoForge · Minecraft 1.21.1
 
-1. [Загрузите ZIP в mod-sources](https://github.com/Miniezi/Minecraft/upload/main/mod-sources) и сохраните изменения в main. В папке должен быть один ZIP с полным Gradle-проектом NeoForge для 1.21.1, включая gradlew и gradle/wrapper. Для повторной сборки замените архив под тем же именем.
-2. [Откройте mod-output](https://github.com/Miniezi/Minecraft/tree/main/mod-output). После успешной сборки здесь появится mod.jar. Следующая успешная сборка обновит этот файл.
+[Загрузите исходник в mod-sources](https://github.com/Miniezi/Minecraft/upload/main/mod-sources) и нажмите **Commit changes**. Можно загрузить один файл .java с классом мода, несколько файлов или один ZIP с кодом и ресурсами. Java 21, Gradle и NeoForge уже настроены. Для обычного исходника сборщик создаёт описание мода по аннотации @Mod.
 
-Сборка запускается автоматически на Java 21. [Ход сборки и журнал ошибок](https://github.com/Miniezi/Minecraft/actions/workflows/build-mod.yml).
+После успешной сборки [готовый mod.jar появится в mod-output](https://github.com/Miniezi/Minecraft/tree/main/mod-output). [Журнал сборки](https://github.com/Miniezi/Minecraft/actions/workflows/build-mod.yml).
