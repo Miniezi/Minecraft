@@ -1,0 +1,53 @@
+name: Собрать мод Minecraft
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Путь к ZIP или папке проекта в репозитории
+        required: true
+        default: mod-sources/mod.zip
+      minecraft:
+        description: Версия Minecraft из gradle.properties
+        required: true
+        default: '1.21.1'
+      loader:
+        description: Загрузчик проекта
+        type: choice
+        options:
+          - NeoForge
+          - Forge
+      java:
+        description: Версия JDK для проекта
+        type: choice
+        options:
+          - '21'
+          - '17'
+          - '25'
+          - '16'
+          - '8'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java }}
+      - name: Собрать JAR
+        env:
+          SOURCE: ${{ inputs.source }}
+          MC_VERSION: ${{ inputs.minecraft }}
+          LOADER: ${{ inputs.loader }}
+        run: python3 mod-builder/online.py
+      - name: Сохранить готовый мод
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-mod
+          path: ${{ runner.temp }}/mod-result/**/*.jar
+          if-no-files-found: error
