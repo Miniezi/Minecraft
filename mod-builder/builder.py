@@ -6,8 +6,6 @@ import subprocess
 import threading
 import tempfile
 from pathlib import Path
-import tkinter as tk
-from tkinter import filedialog, ttk, messagebox
 from zipfile import ZipFile, BadZipFile
 
 
@@ -60,6 +58,9 @@ def build(project, output, version, loader, report):
 
 
 def main():
+    import tkinter as tk
+    from tkinter import filedialog, ttk, messagebox
+
     root = tk.Tk()
     root.title("Сборщик модов Minecraft")
     frame = ttk.Frame(root, padding=16)
