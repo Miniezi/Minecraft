@@ -1,34 +1,19 @@
-name: Собрать мод Minecraft
+name: NeoForge 1.21.1
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'mod-sources/**'
+      - '!mod-sources/README.md'
   workflow_dispatch:
-    inputs:
-      source:
-        description: Путь к ZIP или папке проекта в репозитории
-        required: true
-        default: mod-sources/mod.zip
-      minecraft:
-        description: Версия Minecraft из gradle.properties
-        required: true
-        default: '1.21.1'
-      loader:
-        description: Загрузчик проекта
-        type: choice
-        options:
-          - NeoForge
-          - Forge
-      java:
-        description: Версия JDK для проекта
-        type: choice
-        options:
-          - '21'
-          - '17'
-          - '25'
-          - '16'
-          - '8'
+concurrency:
+  group: neoforge-main
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -38,16 +23,54 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ inputs.java }}
-      - name: Собрать JAR
+          java-version: '21'
+      - name: Собрать мод
         env:
-          SOURCE: ${{ inputs.source }}
-          MC_VERSION: ${{ inputs.minecraft }}
-          LOADER: ${{ inputs.loader }}
-        run: python3 mod-builder/online.py
-      - name: Сохранить готовый мод
-        uses: actions/upload-artifact@v4
+          MC_VERSION: '1.21.1'
+          LOADER: NeoForge
+        run: |
+          shopt -s nullglob nocaseglob
+          archives=(mod-sources/*.zip)
+          if (( ${#archives[@]} == 1 )); then
+            export SOURCE="${archives[0]}"
+          elif (( ${#archives[@]} == 0 )) && [[ -f mod-sources/gradlew ]]; then
+            export SOURCE=mod-sources
+          else
+            echo "::error::Загрузите один ZIP с Gradle-проектом в mod-sources или положите gradlew и проект непосредственно в эту папку."
+            exit 1
+          fi
+          python3 mod-builder/online.py
+          jars=("$RUNNER_TEMP"/mod-result/*/*.jar)
+          [[ ${#jars[@]} == 1 ]]
+          cp -- "${jars[0]}" "$RUNNER_TEMP/mod.jar"
+      - uses: actions/upload-artifact@v4
         with:
-          name: minecraft-mod
-          path: ${{ runner.temp }}/mod-result/**/*.jar
+          name: compiled-mod
+          path: ${{ runner.temp }}/mod.jar
           if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled-mod
+          path: ${{ runner.temp }}/compiled-mod
+      - name: Обновить готовый JAR
+        run: |
+          git diff --quiet "$GITHUB_SHA" HEAD -- mod-sources || exit 0
+          mkdir -p mod-output
+          cp "$RUNNER_TEMP/compiled-mod/mod.jar" mod-output/mod.jar
+          git add -f -- mod-output/mod.jar
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Обновить мод NeoForge 1.21.1"
+            git push origin HEAD:main
+          fi
