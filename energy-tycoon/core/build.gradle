@@ -1,0 +1,13 @@
+plugins { id 'java'; id 'net.neoforged.moddev' version '2.0.148' }
+group = 'io.github.miniezi'
+version = '0.1.0-alpha'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+ version = '21.1.248'
+ runs { client { client() }; server { server(); programArgument '--nogui' } }
+ mods { energy_tycoon { sourceSet sourceSets.main } }
+}
+repositories { mavenCentral(); maven { url = 'https://modmaven.dev/' } }
+dependencies { compileOnly 'mekanism:Mekanism:1.21.1-10.7.0.55:api';  testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'; testRuntimeOnly 'org.junit.platform:junit-platform-launcher' }
+test { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

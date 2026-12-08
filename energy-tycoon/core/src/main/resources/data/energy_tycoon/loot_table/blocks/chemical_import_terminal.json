@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"energy_tycoon:chemical_import_terminal"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]}
